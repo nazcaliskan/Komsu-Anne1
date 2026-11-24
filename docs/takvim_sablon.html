@@ -1,0 +1,184 @@
+<title>Annea İçerik Takvimi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Karla:wght@400;500;700;800&display=swap">
+<style>
+/* Yerleşim: üstte yedi seri (haftanın ritmi), altında dört hafta; her gün tek satır: tarih · ne · görsel · metin. */
+:root {
+  --zemin: #FBF6F1; --yuzey: #FFFFFF; --yuzey2: #F5ECE4; --cizgi: #EADFD5;
+  --metin: #3B2F2A; --metin2: #7A6B63;
+  --pembe: #FF8FA3; --pembe-koyu: #C7405D; --pembe-acik: #FFE3E9;
+  --nil: #5CBF9E; --nil-koyu: #257A60; --nil-acik: #DFF4EB;
+  --baslik: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --govde: Karla, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --zemin: #1E1819; --yuzey: #282022; --yuzey2: #32282A; --cizgi: #43373A;
+  --metin: #F4EAE4; --metin2: #B9A9A2;
+  --pembe: #FF8FA3; --pembe-koyu: #FFA9B8; --pembe-acik: #4A2A32;
+  --nil: #5CBF9E; --nil-koyu: #8AD8BC; --nil-acik: #1F3D33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --zemin: #1E1819; --yuzey: #282022; --yuzey2: #32282A; --cizgi: #43373A;
+  --metin: #F4EAE4; --metin2: #B9A9A2;
+  --pembe: #FF8FA3; --pembe-koyu: #FFA9B8; --pembe-acik: #4A2A32;
+  --nil: #5CBF9E; --nil-koyu: #8AD8BC; --nil-acik: #1F3D33; color-scheme: dark }
+
+body { background: var(--zemin); color: var(--metin); font: 400 16px/1.5 var(--govde); }
+.sayfa { max-width: 1080px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--baslik); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.05; }
+h1 em { font-style: normal; color: var(--nil-koyu); }
+h2 { font-size: 1.7rem; line-height: 1.15; }
+p { margin: 0; }
+.ust { display: flex; flex-direction: column; gap: 14px; }
+.ust p { max-width: 62ch; color: var(--metin2); font-size: 1.05rem; }
+.ozet { display: flex; flex-wrap: wrap; gap: 8px 22px; font-weight: 700; font-size: .95rem; }
+.ozet span b { color: var(--pembe-koyu); font-weight: 800; }
+
+.bolum { display: flex; flex-direction: column; gap: 16px; }
+.bolum > p { color: var(--metin2); max-width: 65ch; }
+.etiket { font-size: .74rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--metin2); }
+
+/* seriler: haftanın yedi günü yan yana */
+.seriler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.seri { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: var(--pembe-acik); min-width: 0; }
+.seri.nil { background: var(--nil-acik); }
+.seri .gun { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pembe-koyu); }
+.seri.nil .gun { color: var(--nil-koyu); }
+.seri h3 { font-size: 1.12rem; line-height: 1.15; }
+.seri p { font-size: .86rem; line-height: 1.35; color: var(--metin2); }
+
+/* hazır görseller */
+.gorseller { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 12px; }
+.gorsel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gorsel img, .gorsel .bos { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--yuzey2); display: block; }
+.gorsel b { font-size: .86rem; line-height: 1.25; font-weight: 700; }
+.gorsel span { font-size: .78rem; color: var(--metin2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* haftalar */
+.hafta { display: flex; flex-direction: column; gap: 12px; }
+.hafta-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.hafta-ust p { color: var(--metin2); }
+.gunler { display: flex; flex-direction: column; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 20px; overflow: hidden; }
+.gunsatir { display: grid; grid-template-columns: 92px 64px minmax(0, 1fr); gap: 16px; padding: 16px 18px; border-top: 1px solid var(--cizgi); }
+.gunsatir:first-child { border-top: 0; }
+.tarih { display: flex; flex-direction: column; gap: 2px; }
+.tarih b { font-family: var(--baslik); font-weight: 400; font-size: 1.25rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tarih span { font-size: .82rem; color: var(--metin2); }
+.kucuk img, .kucuk .bos { width: 64px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--yuzey2); display: block; }
+.kucuk .bos { display: grid; place-items: center; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--metin2); text-align: center; line-height: 1.2; }
+.icerik { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.baslik-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.baslik-satir h3 { font-size: 1.22rem; line-height: 1.2; }
+.hap { font-size: .72rem; font-weight: 800; letter-spacing: .05em; padding: 3px 10px; border-radius: 999px; background: var(--pembe-acik); color: var(--pembe-koyu); white-space: nowrap; }
+.hap.nil { background: var(--nil-acik); color: var(--nil-koyu); }
+.bilgi { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; color: var(--metin2); }
+.bilgi b { color: var(--metin); font-weight: 700; }
+.durum { font-weight: 800; }
+.durum.hazir { color: var(--nil-koyu); }
+.durum.yok { color: var(--pembe-koyu); }
+.metin { white-space: pre-line; font-size: .95rem; line-height: 1.5; background: var(--yuzey2); border-radius: 12px; padding: 12px 14px; overflow-wrap: anywhere; }
+.alt-satir { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; justify-content: space-between; }
+.gereken { font-size: .88rem; color: var(--metin2); max-width: 60ch; flex: 1 1 260px; }
+.gereken b { color: var(--pembe-koyu); }
+button.kopya { font: 800 .8rem var(--govde); padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--cizgi); background: var(--yuzey); color: var(--metin); cursor: pointer; }
+button.kopya:hover { border-color: var(--nil); }
+button.kopya:focus-visible { outline: 3px solid var(--nil); outline-offset: 2px; }
+.notlar { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; max-width: 68ch; }
+.notlar li { padding-left: 18px; position: relative; }
+.notlar li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--pembe); }
+@media (max-width: 860px) { .seriler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .gunsatir { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .tarih { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 10px; }
+  .kucuk img, .kucuk .bos { width: 56px; }
+}
+</style>
+
+<div class="sayfa">
+  <header class="ust">
+    <span class="etiket">30 Kasım – 27 Aralık 2026 · Instagram, TikTok, YouTube</span>
+    <h1>Dört hafta, yedi seri: <em>Annea</em> içerik takvimi</h1>
+    <p>Her günün bir serisi var; izleyen pazartesi soruyu, salı takası, cuma buluşmayı bekler. Aşağıda 28 günün her biri için ne paylaşılacağı, hangi görselle ve hangi metinle paylaşılacağı yazıyor.</p>
+    <div class="ozet" id="ozet"></div>
+  </header>
+
+  <section class="bolum">
+    <h2>Haftanın ritmi</h2>
+    <div class="seriler" id="seriler"></div>
+  </section>
+
+  <section class="bolum">
+    <h2>Hazır görseller</h2>
+    <p>Hepsi reklam filmiyle aynı kodla üretildi: aynı renkler, aynı yazı tipleri, aynı ışık çizgisi. Dosyalar depoda <b>cikti/sosyal</b> klasöründe.</p>
+    <div class="gorseller" id="gorseller"></div>
+  </section>
+
+  <div id="haftalar" class="bolum" style="gap:36px"></div>
+
+  <section class="bolum">
+    <h2>Paylaşmadan önce</h2>
+    <ul class="notlar">
+      <li><b>Uydurma içerik yok.</b> Anne sözleri, takas hikâyeleri ve sayılar gerçek ve izinli olmalı; elinde yoksa o günü bir seri kartıyla doldur.</li>
+      <li><b>Yüz göstermeden.</b> Buluşma karelerinde eller, oyuncaklar, ayakkabılar; çocukların yüzü paylaşılmaz.</li>
+      <li><b>Vaatleri doğrula.</b> "Doğrulanmış anneler" ve "bir sokak ötede" uygulamanın gerçekten sunduğu şeyler olmalı; değilse metni yumuşat.</li>
+      <li><b>Saat.</b> Gönderiler 21.00 civarı (bebekler uyuduktan sonra), hikâyeler 10.00 ve 15.00 civarı. İlk iki haftanın sonunda kendi istatistiklerine göre ayarla.</li>
+      <li><b>Her gönderide tek çağrı.</b> Ya "yorum yaz", ya "kaydet", ya "annea.app"; üçü birden değil.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const V = /*VERI*/;
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
+const seriBul = k => V.seri.find(s => s[0] === k);
+
+const gunler = V.hafta.flatMap(h => h.gunler);
+const hazir = gunler.filter(g => g.gorsel).length;
+const oz = document.getElementById('ozet');
+[[gunler.length, 'gün'], [V.seri.length, 'seri'], [Object.keys(V.gorsel).length, 'hazır görsel'], [hazir, 'günün görseli hazır'], [gunler.length - hazir, 'gün senden içerik bekliyor']]
+  .forEach(([n, a]) => { const s = el('span'); const b = el('b', null, n + ' '); s.append(b, a); oz.append(s); });
+
+const S = document.getElementById('seriler');
+V.seri.forEach(([k, ad, gun, ne, renk]) => { const d = el('div', 'seri' + (renk === 'nil' ? ' nil' : '')); d.append(el('span', 'gun', gun), el('h3', null, ad), el('p', null, ne)); S.append(d); });
+
+const G = document.getElementById('gorseller');
+Object.values(V.gorsel).forEach(g => {
+  const d = el('div', 'gorsel');
+  if (g.kapak) { const i = el('img'); i.src = g.kapak; i.alt = g.ad; d.append(i); } else d.append(el('div', 'bos'));
+  d.append(el('b', null, g.ad), el('span', null, g.bicim), el('span', null, g.dosya)); G.append(d);
+});
+
+const H = document.getElementById('haftalar');
+V.hafta.forEach((h, n) => {
+  const sec = el('section', 'hafta');
+  const ust = el('div', 'hafta-ust'); ust.append(el('h2', null, `${n + 1}. hafta: ${h.ad}`), el('p', null, h.amac));
+  const liste = el('div', 'gunler');
+  h.gunler.forEach(g => {
+    const s = seriBul(g.seri), gr = g.gorsel ? V.gorsel[g.gorsel] : null;
+    const r = el('div', 'gunsatir');
+    const t = el('div', 'tarih'); t.append(el('b', null, g.tarih), el('span', null, g.gun));
+    const k = el('div', 'kucuk');
+    if (gr && gr.kapak) { const i = el('img'); i.src = gr.kapak; i.alt = gr.ad; k.append(i); } else k.append(el('div', 'bos', gr ? 'Video' : 'Üretilecek'));
+    const ic = el('div', 'icerik');
+    const bs = el('div', 'baslik-satir'); bs.append(el('h3', null, g.baslik), el('span', 'hap' + (s[4] === 'nil' ? ' nil' : ''), s[1]));
+    const bi = el('div', 'bilgi');
+    const b1 = el('span'); b1.append(el('b', null, 'Biçim: '), g.bicim);
+    const b2 = el('span'); b2.append(el('b', null, 'Görsel: '), gr ? gr.dosya + ' ' : '');
+    b2.append(el('span', 'durum ' + (gr ? 'hazir' : 'yok'), gr ? '(hazır)' : 'yok, üretilecek'));
+    bi.append(b1, b2);
+    const m = el('div', 'metin', g.metin);
+    const alt = el('div', 'alt-satir');
+    const ge = el('div', 'gereken'); if (g.gereken) ge.append(el('b', null, 'Senden: '), g.gereken);
+    const kb = el('button', 'kopya', 'Metni kopyala'); kb.type = 'button';
+    kb.addEventListener('click', () => {
+      const tamam = () => { kb.textContent = 'Kopyalandı'; setTimeout(() => kb.textContent = 'Metni kopyala', 1600); };
+      const sec_ = () => { const rg = document.createRange(); rg.selectNodeContents(m); const se = getSelection(); se.removeAllRanges(); se.addRange(rg); kb.textContent = 'Seçildi, kopyala'; };
+      try { navigator.clipboard.writeText(g.metin).then(tamam, sec_); } catch (e) { sec_(); }
+    });
+    alt.append(ge, kb);
+    ic.append(bs, bi, m, alt);
+    r.append(t, k, ic); liste.append(r);
+  });
+  sec.append(ust, liste); H.append(sec);
+});
+</script>

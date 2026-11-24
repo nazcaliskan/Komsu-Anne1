@@ -1,3 +1,4 @@
 *.wav
 __pycache__/
 cikti/onizleme_*.mp4
+cikti/annea_*.mp4
