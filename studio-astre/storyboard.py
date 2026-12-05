@@ -3,6 +3,7 @@ import math, os, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import boya as B
+from karakter import girl, place
 from boya import W, H, paint, poly, ellipse, spline, stroke, to_arr, hexc
 
 CIKTI = os.path.join(B.KOK, 'cikti')
@@ -249,6 +250,8 @@ def f1():   # yıldız: iplik gökten süzülür
     hz = 1380; img = world(hz)
     p = spline([(820, -40), (700, 220), (380, 420), (300, 700), (560, 900), (690, 1120), (560, 1400)], 30)
     thread(img, [tuple(q) for q in p], 8)
+    place(img, 'sari', 330, 560, 250, rot=20, halo='#FFD27A')
+    girl(img, 300, 1560, 360, arm=1.0)
     flora(img, hz, FG_A, .8)
     return img
 
@@ -267,6 +270,8 @@ def f2():   # dikiş: iplik havada bir dikdörtgen diker
     lead = spline([(900, 250), (700, 420), (430, 380), (240, 640), (200, 1100), (240, 1380), P(-w / 2 + w * .35, h / 2)][::-1][:3][::-1], 20)
     tail = spline([(760, 60), (840, 420), (600, 520)], 20)
     x, y = pts[-1]; sm = B.star4(x, y, 40, .2); B.glow(img, sm, '#FFC870', 24, 1.0); paint(img, sm, GOLD_HI)
+    place(img, 'kirmizi', 880, 420, 210, rot=-25, halo='#FF9DB0')
+    girl(img, 170, 1430, 500, arm=.25)
     flora(img, hz, FG_A)
     return img
 
@@ -277,6 +282,9 @@ def f3(open_=.0):   # STİL KARESİ: dikiş dolar, kılıf belirir
     p = spiral(540, 1010, 470, .9, -2.4, 1, 110)
     p = [(540 + (x - 540) * 1.0, 1010 + (y - 1010) * 1.15) for x, y in p][:70]
     thread(img, p[::-1], 7, seed=2)
+    place(img, 'mavi', 870, 400, 250, rot=-8, halo='#9EDCFF')
+    place(img, 'mor', 900, 1250, 230)
+    girl(img, 170, 1430, 500, arm=.1)
     flora(img, hz, FG_A)
     return img
 
@@ -292,6 +300,8 @@ def f4():   # kılıf kapı gibi aralanır; iplik uçuş rotası olur
     paint(img, poly([R(70, 0), R(-50, -38), R(-28, 0)], wobble=0), '#FFF6E6')
     paint(img, poly([R(70, 0), R(-50, 34), R(-28, 0)], wobble=0), '#E9D3C6')
     paint(img, poly([R(-28, 0), R(-40, 30), R(-8, 6)], wobble=0), '#C9A9B5')
+    place(img, 'kirmizi', 230, 880, 190, rot=-20, halo='#FF9DB0')
+    girl(img, 800, 1600, 400, arm=.15, flip=-1)
     flora(img, hz, FG_A, .85)
     return img
 
@@ -309,6 +319,8 @@ def f5():   # rota kıvrılıp damgaya kapanır: "coming soon"
         sm = B.star4(x, y, s, .2); B.glow(img, sm, '#FFC870', 10, .8); paint(img, sm, GOLD_HI)
     tail = spline([(cx + R * math.cos(-1.2), cy + R * math.sin(-1.2)), (760, 360), (900, 200), (1100, 120)], 20)
     a = B.dashed(tail, 8, on=30, off=22); B.glow(img, a, '#FFB84A', 12, .6); paint(img, a, GOLD_HI)
+    place(img, 'sari', 190, 330, 210, rot=15, halo='#FFD27A')
+    place(img, 'mavi', 900, 1210, 210, rot=-8, halo='#9EDCFF')
     flora(img, hz, FG_A, .6)
     return img
 
@@ -320,6 +332,9 @@ def f6():   # logo + kapanış kartı
     # kenarlarda dünyadan bir tutam
     flora(img, 0, [('curl', 60, 1960, 520, '#E889A8', .14), ('wing', 180, 1960, 330, '#C9A6F0', -.05), ('curl', 1030, 1960, 600, '#7FC9B4', -.14),
                    ('shroom', 930, 1960, 300, '#D8587E', .03), ('wing', 820, 1965, 240, '#F2B7CC', .1), ('bell', 300, 1965, 380, '#DE9C1C', .18)], .9)
+    place(img, 'mor', 540, 1730, 210)
+    place(img, 'sari', 125, 930, 170, rot=15)
+    place(img, 'mavi', 960, 500, 170, rot=-8)
     size = 640; lg = B.logo_layer(size); y0, x0 = 430, (W - size) // 2
     full = np.zeros((H, W), np.float32); full[y0:y0 + size, x0:x0 + size] = lg
     img[:] = img * (1 - full[..., None]) + hexc('#141414')[None, None] * full[..., None]
