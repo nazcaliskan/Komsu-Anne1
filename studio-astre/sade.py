@@ -91,16 +91,16 @@ def doodles(img):
     pen_line(img, [tuple(q) for q in p], MUREKKEP, 3, dash=(16, 14), alpha=.7)
     x, y = 925, 200; pen_line(img, [(x, y + 22), (x + 92, y - 26), (x + 40, y + 44), (x + 30, y + 14), (x, y + 22)], MUREKKEP, 3)
     pen_line(img, [(x + 30, y + 14), (x + 92, y - 26)], MUREKKEP, 3)
-    for sx, sy, r, c in [(560, 240, 20, TURKUAZ), (90, 300, 13, MUREKKEP), (985, 1190, 14, MUREKKEP), (300, 170, 9, MUREKKEP), (80, 1150, 10, TURKUAZ)]:
+    for sx, sy, r, c in [(560, 240, 20, TURKUAZ), (90, 300, 13, MUREKKEP), (985, 1190, 14, MUREKKEP), (110, 560, 9, MUREKKEP), (80, 1150, 10, TURKUAZ)]:
         pen_star(img, sx, sy, r, c)
 
 
 def base_scene():
-    from kiz import kiz
+    from kiz import kiz2
     img = paper(); doodles(img)
     wc_cover(img, 770, 900, 520, .06, 'sari')
     place(img, 'sari', 800, 520, 300, rot=8)          # sarı ürünün sarı karakteri kılıfın üstünde
-    kiz(img, 310, 1240, 960, 'sari', bak=.8, kilif=False)
+    kiz2(img, 300, 1250, 1050, 'sari', bak=.8)
     return img
 
 
