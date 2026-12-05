@@ -96,11 +96,11 @@ def doodles(img):
 
 
 def base_scene():
-    from kiz import kiz2
+    from kiz import kiz3
     img = paper(); doodles(img)
     wc_cover(img, 770, 900, 520, .06, 'sari')
     place(img, 'sari', 800, 520, 300, rot=8)          # sarı ürünün sarı karakteri kılıfın üstünde
-    kiz2(img, 300, 1250, 1050, 'sari', bak=.8)
+    kiz3(img, 290, 1260, 1080, 'sari')
     return img
 
 
