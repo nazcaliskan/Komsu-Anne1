@@ -152,9 +152,11 @@ def kiz2(img, X, base, Ht, renk='sari', bak=0.0, flip=1):
     _yuz(img, T, S, hy, k, renk, bak * flip, lw, eg=.86)
 
 
-def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kirp=False, genlik=1.0):
+def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kirp=False, genlik=1.0, elbise=None, sac_renk=None, kilif='ayni'):
     """Doğal yüzlü, ince uzun moda illüstrasyonu kızı (karikatür değil): ince kontur + suluboya."""
     pal = PAL[renk]
+    ep = elbise or (pal[0], pal[1], pal[3])          # (ana, koyu, desen rengi ya da None)
+    kp = PAL[renk if kilif == 'ayni' else kilif] if kilif else None
     T = lambda x, y: (X + x * Ht * flip, base - y * Ht); S = lambda v: v * Ht
     C = lambda pts, n=14: [tuple(q) for q in spline([T(*p) for p in pts], n)]
     lw = max(2, int(round(S(.0024))))
@@ -163,7 +165,7 @@ def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kir
         p = C(pts); paint(img, B.stroke(p, S(w0) + 2 * lw, S(w1) + 2 * lw, wobble=.8), MUREKKEP, tex=0, blotch=0, alpha=.75)
         paint(img, B.stroke(p, S(w0), S(w1), wobble=.8), col, tex=.02)
     hx, hy = .012, .918
-    SACR, SACH = '#6B4630', '#9A6A48'                   # sıcak kestane
+    SACR = sac_renk or '#6B4630'                   # sıcak kestane
     # arkadaki saç: bele kadar, bir yana savrulan dalgalar
     sw = lambda p: (p[0] + sac * max(0.0, hy - .04 - p[1]) * .3, p[1])          # saç savrulması
     CS = lambda pts, n=14: C([sw(p) for p in pts], n)
@@ -175,11 +177,11 @@ def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kir
     # bacaklar: dururken biri parmak ucunda; yürürken makas adım
     def pabuc(ax, ay, dx=1):
         sh = [T(ax - dx * .012, ay + .01), T(ax - dx * .016, ay - .034), T(ax - dx * .009, ay - .034), T(ax - dx * .004, ay - .01), T(ax + dx * .053, ay - .036), T(ax + dx * .012, ay + .008)]
-        paint(img, poly(sh, wobble=.5), pal[1]); ink(sh + [sh[0]], .8)
+        paint(img, poly(sh, wobble=.5), ep[1]); ink(sh + [sh[0]], .8)
     if yuru is None:
         limb([(-.03, .47), (-.052, .27), (-.10, .07)], .027, .012)
         sh = [T(-.092, .085), T(-.108, .078), T(-.118, .02), T(-.108, .018), T(-.1, .045)]
-        paint(img, poly(sh, wobble=.5), pal[1]); ink(sh + [sh[0]], .8)
+        paint(img, poly(sh, wobble=.5), ep[1]); ink(sh + [sh[0]], .8)
         limb([(.016, .47), (.004, .26), (-.008, .04)], .029, .013); pabuc(-.008, .04)
     else:
         for i in sorted((0, 1), key=lambda i: math.cos(yuru + i * math.pi)):       # arkadaki bacak önce
@@ -193,14 +195,14 @@ def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kir
     # elbise: askılı, eteği bir yana uçuşan
     dress = C([(-.048, .805), (-.05, .74), (-.04, .665), (-.058, .59), (-.115, .475), (-.085, .445), (-.045, .462), (-.005, .44), (.035, .458), (.075, .44), (.085, .47), (.062, .59), (.046, .665), (.056, .74), (.05, .805), (.02, .775), (-.02, .775)], 8)
     dm = poly(dress + [dress[0]], wobble=1.5)
-    paint(img, dm, pal[0], tex=.02, blotch=.2, rim=.25)
-    paint(img, dm * np.clip((B.YY - T(0, .57)[1]) / S(.13), 0, 1), pal[1], alpha=.3)
+    paint(img, dm, ep[0], tex=.02, blotch=.2, rim=.25)
+    paint(img, dm * np.clip((B.YY - T(0, .57)[1]) / S(.13), 0, 1), ep[1], alpha=.3)
     dots = B.blank_mask(); d = ImageDraw.Draw(dots); r = np.random.default_rng(3)
     for j in range(10):
         for i in range(7):
             px, py = T(-.115 + (i + (.5 if j % 2 else 0)) * .034 + r.uniform(-.004, .004), .455 + j * .036 + r.uniform(-.004, .004))
             d.ellipse([px - S(.0048), py - S(.0036), px + S(.0048), py + S(.0036)], fill=255)
-    paint(img, to_arr(dots, wobble=.5, soft=.6) * dm, pal[3], alpha=.5)
+    if ep[2]: paint(img, to_arr(dots, wobble=.5, soft=.6) * dm, ep[2], alpha=.5)
     ink(dress + [dress[0]], .8)
     for a_, b_ in (((-.02, .60), (-.07, .47)), ((.01, .60), (.0, .455)), ((.035, .60), (.06, .455))):     # etek kıvrımları
         ink(C([a_, ((a_[0] + b_[0]) / 2 - .006, (a_[1] + b_[1]) / 2), b_], 8), .3)
@@ -212,15 +214,16 @@ def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kir
     L = lambda p, q: (p[0] + (q[0] - p[0]) * kol, p[1] + (q[1] - p[1]) * kol)
     el, hd = L((.088, .69), (.105, .70)), L((.092, .585), (.118, .80))
     limb([(.05, .79), el, hd], .017, .011)
-    q = [T(hd[0] + o[0], hd[1] + o[1]) for o in (L(a_, b_) for a_, b_ in zip([(-.03, .0), (.042, .006), (.047, -.098), (-.025, -.104)], [(-.036, .095), (.039, .08), (.051, -.02), (-.024, -.005)]))]
-    qm = poly(q, wobble=.8); paint(img, qm, PAL[renk][0], tex=.04, blotch=.1)
-    kd = B.blank_mask(); d = ImageDraw.Draw(kd); qa = np.asarray(q, np.float32)
-    for j in range(5):
-        for i in range(4):
-            u, v = (i + .6 + (.4 if j % 2 else 0)) / 4.6, (j + .7) / 5.4
-            px, py = (1 - u) * (1 - v) * qa[0] + u * (1 - v) * qa[1] + u * v * qa[2] + (1 - u) * v * qa[3]
-            d.ellipse([px - S(.004), py - S(.003), px + S(.004), py + S(.003)], fill=255)
-    paint(img, to_arr(kd, wobble=.3, soft=.5) * qm, pal[3], alpha=.6); ink(q + [q[0]], .85)
+    if kp:
+        q = [T(hd[0] + o[0], hd[1] + o[1]) for o in (L(a_, b_) for a_, b_ in zip([(-.03, .0), (.042, .006), (.047, -.098), (-.025, -.104)], [(-.036, .095), (.039, .08), (.051, -.02), (-.024, -.005)]))]
+        qm = poly(q, wobble=.8); paint(img, qm, kp[0], tex=.04, blotch=.1)
+        kd = B.blank_mask(); d = ImageDraw.Draw(kd); qa = np.asarray(q, np.float32)
+        for j in range(5):
+            for i in range(4):
+                u, v = (i + .6 + (.4 if j % 2 else 0)) / 4.6, (j + .7) / 5.4
+                px, py = (1 - u) * (1 - v) * qa[0] + u * (1 - v) * qa[1] + u * v * qa[2] + (1 - u) * v * qa[3]
+                d.ellipse([px - S(.004), py - S(.003), px + S(.004), py + S(.003)], fill=255)
+        paint(img, to_arr(kd, wobble=.3, soft=.5) * qm, kp[3], alpha=.6); ink(q + [q[0]], .85)
     hp = T(hd[0] + .003, hd[1] + .005); paint(img, B.ellipse(*hp, S(.011), S(.01), wobble=.4), TEN)
     ink([(hp[0] + S(.011) * math.cos(a), hp[1] + S(.01) * math.sin(a)) for a in np.linspace(0, 6.3, 16)], .6)
     # yüz: doğal oranlar
@@ -242,7 +245,8 @@ def kiz3(img, X, base, Ht, renk='sari', flip=1, yuru=None, kol=1.0, sac=0.0, kir
              F(.036, .03), F(.045, -.02), F(.062, -.08), F(.056, .0), F(.046, .058), F(.015, .08)], 8)
     paint(img, poly(top + [top[0]], wobble=1), SACR, tex=.12, ang=90, blotch=.12)
     ink(C([F(.008, .06), F(.03, .035), F(.042, -.01)], 8), .3); ink(C([F(-.015, .05), F(-.036, .02), F(-.04, -.03)], 8), .3)
-    tk = star5(*T(*F(.045, .045)), S(.011), rot=-1.2); paint(img, poly(tk, wobble=0, soft=.6), '#F4C75C' if renk != 'sari' else '#FFF3C4'); ink(tk + [tk[0]], .7)
+    tk = star5(*T(*F(.045, .045)), S(.011), rot=-1.2); paint(img, poly(tk, wobble=0, soft=.6), '#FFF3C4'); ink(tk + [tk[0]], .7)
+    return hp
 
 
 if __name__ == '__main__':

@@ -15,6 +15,8 @@ PAL = {  # ürün rengi ↔ karakter: (ana, koyu, açık, nokta koyu, nokta aç�
     'sari': ('#E2A320', '#BE7E10', '#F4C75C', '#A56608', '#FFE6A0', '#7A4A08'),
     'mor': ('#5B4DB3', '#40358C', '#8478D6', '#352B78', '#A99FEA', '#231B57'),
     'mavi': ('#3FA9D6', '#2482B0', '#7CCBEA', '#1C6E98', '#B5E4F6', '#0F4A69'),
+    'yesil': ('#3F9B6B', '#2B7A50', '#7CC79B', '#236443', '#B4E3C6', '#12422A'),
+    'pembe': ('#E77FA8', '#C75A86', '#F4AFC9', '#B04A75', '#FBD3E2', '#7A2A4C'),
     'kirmizi': ('#C9485A', '#A12F42', '#E27C88', '#8C2436', '#F3AAB2', '#5E1422'),
 }
 
