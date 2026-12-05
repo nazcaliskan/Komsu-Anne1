@@ -87,18 +87,20 @@ def wc_cover(img, cx, cy, h, tilt, ad):
 
 def doodles(img):
     # kesik çizgili rota + kâğıt uçak (ince kalem)
-    p = spline([(120, 1130), (60, 800), (190, 520), (420, 330), (560, 250)], 24)
+    p = spline([(600, 330), (700, 230), (820, 200), (900, 215)], 24)
     pen_line(img, [tuple(q) for q in p], MUREKKEP, 3, dash=(16, 14), alpha=.7)
-    x, y = 590, 232; pen_line(img, [(x, y + 22), (x + 92, y - 26), (x + 40, y + 44), (x + 30, y + 14), (x, y + 22)], MUREKKEP, 3)
+    x, y = 925, 200; pen_line(img, [(x, y + 22), (x + 92, y - 26), (x + 40, y + 44), (x + 30, y + 14), (x, y + 22)], MUREKKEP, 3)
     pen_line(img, [(x + 30, y + 14), (x + 92, y - 26)], MUREKKEP, 3)
-    for sx, sy, r, c in [(905, 300, 22, TURKUAZ), (150, 330, 13, MUREKKEP), (960, 1130, 14, MUREKKEP), (840, 205, 9, MUREKKEP), (250, 1215, 10, TURKUAZ)]:
+    for sx, sy, r, c in [(560, 240, 20, TURKUAZ), (90, 300, 13, MUREKKEP), (985, 1190, 14, MUREKKEP), (300, 170, 9, MUREKKEP), (80, 1150, 10, TURKUAZ)]:
         pen_star(img, sx, sy, r, c)
 
 
 def base_scene():
+    from kiz import kiz
     img = paper(); doodles(img)
-    wc_cover(img, 520, 800, 640, -.07, 'sari')
-    place(img, 'sari', 790, 480, 400, rot=8)          # sarı ürünün sarı karakteri kılıfa yaslanır
+    wc_cover(img, 770, 900, 520, .06, 'sari')
+    place(img, 'sari', 800, 520, 300, rot=8)          # sarı ürünün sarı karakteri kılıfın üstünde
+    kiz(img, 310, 1240, 960, 'sari', bak=.8, kilif=False)
     return img
 
 
