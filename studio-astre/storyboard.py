@@ -154,8 +154,9 @@ def bil(q, u, v):
     return tuple((1 - u) * (1 - v) * q[0] + u * (1 - v) * q[1] + u * v * q[2] + (1 - u) * v * q[3])
 
 
-def cover(img, cx, cy, h, open_=0.0, tilt=-0.05, glow=True):
+def cover(img, cx, cy, h, open_=0.0, tilt=-0.05, glow=True, pal=None, shadow=('#0E3A35', .55)):
     """Hardal rengi, devekuşu desenli deri pasaport kılıfı. open_: 0 kapalı … 1 kapı gibi açık."""
+    pal = pal or (MUSTARD, MUSTARD_D, MUSTARD_HI, '#A05F06', '#FFE39A', '#7A4A08')
     w = h * 0.70
     c, s = math.cos(tilt), math.sin(tilt)
     def P(x, y): return (cx + x * c - y * s, cy + x * s + y * c)
@@ -165,10 +166,10 @@ def cover(img, cx, cy, h, open_=0.0, tilt=-0.05, glow=True):
     front = [P(-w / 2, -h / 2), P(-w / 2 + fw, -h / 2 * grow - 18 * math.sin(a)),
              P(-w / 2 + fw, h / 2 * grow + 6 * math.sin(a)), P(-w / 2, h / 2)]
     # yerdeki gölge
-    paint(img, ellipse(cx + 20, cy + h / 2 + 6, w * .62, h * .045, soft=14), '#0E3A35', alpha=.55)
+    paint(img, ellipse(cx + 20, cy + h / 2 + 6, w * .62, h * .045, soft=14), shadow[0], alpha=shadow[1])
     if open_ > 0.02:
         ins = [bil(back, .03, .025), bil(back, .985, .025), bil(back, .985, .975), bil(back, .03, .975)]
-        paint(img, poly(back, wobble=2), MUSTARD_D, tex=.1)
+        paint(img, poly(back, wobble=2), pal[1], tex=.1)
         am = poly(ins, wobble=1.5)
         night = B.vgrad([(cy - h / 2, '#1B1B55'), (cy + h * .1, '#5A3F9A'), (cy + h / 2, '#F1A7B8')])
         img[:] = img * (1 - am[..., None]) + night * (1 + .06 * B.BLOTCH)[..., None] * am[..., None]
@@ -182,11 +183,11 @@ def cover(img, cx, cy, h, open_=0.0, tilt=-0.05, glow=True):
         paint(img, moon, '#FFF0C2'); B.glow(img, moon, '#FFE9B0', 14, .8)
         if glow: B.glow(img, am, '#FFC98A', 40, .22)
     fm = poly(front, wobble=2)
-    paint(img, fm, MUSTARD, tex=.13, ang=25, blotch=.10, rim=.25)
+    paint(img, fm, pal[0], tex=.13, ang=25, blotch=.10, rim=.25)
     # ışık: sol üstten parlak, sağ alta koyu
     u = ((B.XX - cx) * c + (B.YY - cy) * s) / w; v = (-(B.XX - cx) * s + (B.YY - cy) * c) / h
-    paint(img, fm * np.clip(.35 - u - v * .8, 0, 1), MUSTARD_HI, alpha=.75, ang=25)
-    paint(img, fm * np.clip(u * .7 + v * .9 - .15, 0, 1), MUSTARD_D, alpha=.7, ang=25)
+    paint(img, fm * np.clip(.35 - u - v * .8, 0, 1), pal[2], alpha=.75, ang=25)
+    paint(img, fm * np.clip(u * .7 + v * .9 - .15, 0, 1), pal[1], alpha=.7, ang=25)
     # devekuşu kabartma noktaları
     dk, hi = B.blank_mask(), B.blank_mask(); d1, d2 = ImageDraw.Draw(dk), ImageDraw.Draw(hi)
     r = np.random.default_rng(4); rows, cols = 8, 5
@@ -197,17 +198,17 @@ def cover(img, cx, cy, h, open_=0.0, tilt=-0.05, glow=True):
             x, y = bil(front, uu, vv); rx = h * .026 * math.cos(a) ** .6 * r.uniform(.8, 1.15); ry = h * .02 * r.uniform(.8, 1.15)
             d1.ellipse([x - rx, y - ry, x + rx, y + ry], fill=120, outline=255, width=max(3, int(h * .006)))
             d2.arc([x - rx - 2, y - ry - 2, x + rx + 2, y + ry + 2], 190, 300, fill=255, width=max(2, int(h * .004)))
-    paint(img, to_arr(dk, wobble=1, soft=1.1) * fm, '#A05F06', alpha=.85)
-    paint(img, to_arr(hi, wobble=1, soft=1.0) * fm, '#FFE39A', alpha=.9)
+    paint(img, to_arr(dk, wobble=1, soft=1.1) * fm, pal[3], alpha=.85)
+    paint(img, to_arr(hi, wobble=1, soft=1.0) * fm, pal[4], alpha=.9)
     # dikiş
     ring = [bil(front, uu, vv) for uu, vv in [(.045, .03), (.955, .03), (.955, .97), (.045, .97), (.045, .03)]]
     pts = []
     for p0, p1 in zip(ring[:-1], ring[1:]):
         pts += [tuple(np.array(p0) + (np.array(p1) - np.array(p0)) * t) for t in np.linspace(0, 1, 60, endpoint=False)]
-    paint(img, B.dashed(pts, max(2, h * .006), on=h * .018, off=h * .014) * fm, '#7A4A08', alpha=.9)
+    paint(img, B.dashed(pts, max(2, h * .006), on=h * .018, off=h * .014) * fm, pal[5], alpha=.9)
     # sırt
     sp = [P(-w / 2 - h * .012, -h / 2 + 4), P(-w / 2 + h * .014, -h / 2), P(-w / 2 + h * .014, h / 2), P(-w / 2 - h * .012, h / 2 - 4)]
-    paint(img, poly(sp, wobble=1.5), MUSTARD_D, tex=.1)
+    paint(img, poly(sp, wobble=1.5), pal[1], tex=.1)
     return front, back
 
 
