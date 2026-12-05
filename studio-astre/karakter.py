@@ -11,10 +11,14 @@ DRESS, DRESS_D = '#FBF0DF', '#D9C3C9'
 SASH = '#DE9C1C'
 
 
+_ONBELLEK = {}
+
+
 def place(img, ad, cx, cy, size, rot=0, flip=False, halo=None):
     """Sahibinin çizimi: yalnızca taşınır, ölçeklenir, döndürülür."""
-    p = cv2.imread(os.path.join(B.KOK, 'assets', 'cizimler', ad + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
-    p = p[..., [2, 1, 0, 3]]
+    if ad not in _ONBELLEK:
+        _ONBELLEK[ad] = cv2.imread(os.path.join(B.KOK, 'assets', 'cizimler', ad + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32)[..., [2, 1, 0, 3]] / 255
+    p = _ONBELLEK[ad]
     if flip: p = p[:, ::-1]
     s = size / max(p.shape[:2]); p = cv2.resize(p, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
     h, w = p.shape[:2]; d = int(math.hypot(h, w)) + 4

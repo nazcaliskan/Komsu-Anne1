@@ -46,24 +46,37 @@ def blank_mask():
 
 
 def to_arr(m, wobble=5.0, soft=0.9, k=0):
-    a = np.asarray(m, np.float32) / 255.0
+    """PIL maskesi → 0..1 dizi; yalnızca dolu bölgede işlem yapar (hız)."""
+    out = np.zeros((H, W), np.float32)
+    bb = m.getbbox()
+    if bb is None:
+        return out
+    p = int(8 + wobble * 2.2 + soft * 3)
+    x0, y0, x1, y1 = max(bb[0] - p, 0), max(bb[1] - p, 0), min(bb[2] + p, W), min(bb[3] + p, H)
+    a = np.asarray(m.crop((x0, y0, x1, y1)), np.float32) / 255.0
     if wobble:
-        a = cv2.remap(a, XX + DX[k % 3] * wobble * 2, YY + DY[k % 3] * wobble * 2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        a = cv2.remap(a, XX[y0:y1, x0:x1] - x0 + DX[k % 3][y0:y1, x0:x1] * wobble * 2, YY[y0:y1, x0:x1] - y0 + DY[k % 3][y0:y1, x0:x1] * wobble * 2,
+                      cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if soft:
         a = cv2.GaussianBlur(a, (0, 0), soft)
-    return a
+    out[y0:y1, x0:x1] = a
+    return out
 
 
 def paint(img, a, color, tex=0.10, ang=25, blotch=0.07, grain=0.035, alpha=1.0, rim=0.0):
-    """a: 0..1 maske. Renk, fırça izi + leke + grenle boyanır."""
+    """a: 0..1 maske. Renk, fırça izi + leke + grenle boyanır (yalnızca maskenin kapladığı bölgede)."""
+    x, y, w, h = cv2.boundingRect((a > 0.004).astype(np.uint8))
+    if w == 0:
+        return
+    sl = (slice(y, y + h), slice(x, x + w)); a = a[sl]
     c = hexc(color) if isinstance(color, str) else np.asarray(color, np.float32)
-    mod = 1 + tex * 0.5 * STREAKS[ang] + blotch * BLOTCH + grain * GRAIN * 2
-    if rim:  # kenara doğru hafif koyulaşma (guaj hacmi)
+    mod = 1 + tex * 0.5 * STREAKS[ang][sl] + blotch * BLOTCH[sl] + grain * GRAIN[sl] * 2
+    if rim:
         inner = cv2.GaussianBlur(a, (0, 0), 14)
         mod = mod * (1 - rim * (1 - inner) * a)
     col = np.clip(c[None, None, :] * mod[..., None], 0, 1)
     aa = (a * alpha)[..., None]
-    img[:] = img * (1 - aa) + col * aa
+    img[sl] = img[sl] * (1 - aa) + col * aa
 
 
 def poly(pts, **kw):
