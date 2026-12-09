@@ -195,27 +195,57 @@ Kelime kareleri kayıttan ölçülür; "onun" satırı sesin o kelimesine oturur
 | 1986 | 33,10 | annea.app | — |
 | 1986–2040 | 33,10–34,00 | Kart yaşar: ışık nefes alır, kamera hafif iter; son 12 karede ses kısılır | Akorun kuyruğu |
 
-## 5. Seslendirme
+## 5. Seslendirme (Aşama 3'te kilitlendi)
 
-ElevenLabs, ses: **Ezgi** (hesapta mevcut: "Ezgi - Cute", Türkçe, `XjxV2uE0ZjxxzwMtx4Zx`).
-Metnin tamamı tek istekte, karakter zaman damgalarıyla, 2 kayıt. Kelimesi
-kelimesine doğru olan seçilir; satırlar kayıttan kesilip aşağıdaki anlara oturur,
-ekran olayları kelime karelerine kilitlenir.
+ElevenLabs, ses: **Ezgi** ("Ezgi - Cute", Türkçe, `XjxV2uE0ZjxxzwMtx4Zx`), model
+`eleven_multilingual_v2`. Metnin tamamı tek istekte, satır aralarında 0,6 sn
+durak, karakter zaman damgalarıyla; 2 kayıt (26,2 sn ve 27,3 sn). İkisi de yazıya
+dökülerek denetlendi: kelimesi kelimesine doğru.
 
-| # | Satır | Sn | Kare |
+Seçim: 1–8. satırlar **kayıt 1** (daha doğal hız), 9. satır **kayıt 2** (yalnız
+söylenen "Annea" orada daha net). Satırlar kesilip aşağıdaki anlara oturtuldu;
+iz −16,0 LUFS. Dosyalar: `cikti/ses/hd_seslendirme.mp3` (filmdeki yerleşim),
+`hd_ezgi_kayit1.mp3`, `hd_ezgi_kayit2.mp3` (ham kayıtlar), `kilit_hd.json`
+(her kelimenin karesi).
+
+| # | Satır | Başlar | Biter | Kelime kareleri |
+|---|---|---|---|---|
+| 1 | "Gece üçte aklına takılanı sor." | 1,60 | 3,37 | Gece 96 · üçte 116 · aklına 132 · takılanı 153 · sor 182 |
+| 2 | "Mahallendeki anneler cevaplasın." | 3,50 | 5,24 | Mahallendeki 210 · anneler 249 · cevaplasın 273 |
+| 3 | "Tek dokunuşla grubuna katıl." | 5,35 | 6,94 | Tek 321 · dokunuşla 337 · grubuna 368 · katıl 393 |
+| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,40 | 13,01 | Küçülen 624 · tulum 657 · bir 691 · sokak 703 · ötedeki 727 · bebeğe 754 |
+| 5 | "Cumartesi parkta kahve var." | 14,40 | 15,98 | Cumartesi 864 · parkta 900 · kahve 922 · var 944 |
+| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,40 | 21,78 | Kreşi 1164 · doktoru 1197 · kremi 1228 · anneler 1250 · önersin 1277 |
+| 7 | "Bebeğin sosyal büyüsün." | 25,20 | 26,55 | Bebeğin 1512 · sosyal 1538 · büyüsün 1567 |
+| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,40 | 30,12 | Bizim 1644 · mahallemiz 1664 · vardı 1700 · onun 1738 · Annea'sı 1758 · var 1791 |
+| 9a | "Annea." | 31,10 | 31,60 | Annea 1866 |
+| 9b | "Annelik, birlikte daha kolay." | 31,75 | 33,75 | Annelik 1905 · birlikte 1961 · daha 1988 · kolay 2001 |
+
+Kayda göre taslaktan sapmalar (sahne sınırları değişmedi):
+
+- Satır 1, 1,4 sn'ye sığmadı (1,76 sn). 2,2 yerine **1,60**'ta başlıyor: pin
+  halkaları sönerken, telefon yükselirken.
+- Satır 2 3,6 → **3,50**; satır 3 5,2 → **5,35**.
+- 9. satır 3,1 sn sürüyor; "Annea." ile "Annelik" arasındaki durak kısaltılıp iki
+  parça hâlinde yerleştirildi, 33,75'te bitiyor.
+
+Sese kilitlenen ekran olayları (bölüm 4 tablolarındaki değerlerin yerini alır):
+
+| Olay | Eski kare | Yeni kare | Bağlandığı kelime |
 |---|---|---|---|
-| 1 | "Gece üçte aklına takılanı sor." | 2,2 | 132 |
-| 2 | "Mahallendeki anneler cevaplasın." | 3,6 | 216 |
-| 3 | "Tek dokunuşla grubuna katıl." | 5,2 | 312 |
-| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,4 | 624 |
-| 5 | "Cumartesi parkta kahve var." | 14,4 | 864 |
-| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,4 | 1164 |
-| 7 | "Bebeğin sosyal büyüsün." | 25,2 | 1512 |
-| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,4 | 1644 |
-| 9 | "Annea. Annelik, birlikte daha kolay." | 31,4 | 1884 |
-
-Risk: 1. satır 1,4 sn'ye sığmalı (2,2 → 3,6). Sığmazsa 2. satır en çok 0,2 sn
-kayar ve kart 1 onunla birlikte kayar; sahne sınırları değişmez.
+| S3 çizgi düğmeyi doldurur | 336–366 | 354–384 | "grubuna" 368 |
+| S3 dokunuş | 372 | 393 | "katıl" |
+| S3 "Hoş geldin!" | 378 | 399 | — |
+| S3 ekranın içinden geçiş | 396–420 | 405–426 | — |
+| S7 kart 1 / 2 / 3 | 1176 / 1212 / 1248 | 1164 / 1197 / 1228 | "Kreşi" / "doktoru" / "kremi" |
+| S8 "Bebeğin" / "sosyal" / "büyüsün." | — | 1512 / 1538 / 1567 | aynı kelimeler |
+| S9 "Bizim" / "mahallemiz" / "vardı;" | — | 1644 / 1664 / 1700 | aynı kelimeler |
+| S9 "onun" / "Annea'sı" / "var." | — | 1738 / 1758 / 1791 | aynı kelimeler |
+| S9 "Annea'sı" altı çizilir | — | 1770–1794 | — |
+| S10 "Annea" yazısı açılır | 1872–1896 | 1866–1890 | "Annea" |
+| S10 "Annelik, birlikte daha kolay." | 1914 | 1905 | "Annelik" |
+| S10 etiketler | 1932–1959 | 1950 / 1962 / 1974 / 1986 | — |
+| S10 "Hemen katıl" / annea.app | 1974 / 1986 | 1998 / 2007 | — |
 
 ## 6. Müzik ve efekt
 
@@ -225,7 +255,7 @@ kayar ve kart 1 onunla birlikte kayar; sahne sınırları değişmez.
 yetişkin ve sıcak: çan, ksilofon, ıslık yok.
 
 **Efekt:** her tablo satırının sesi var. Harf tıkları ve rozet tıkları tek tek
-yerleştirilir. Kaynak konusu aşağıda soru 3.
+yerleştirilir. Kaynak: ElevenLabs ses efekti üretimi (karar verildi).
 
 **Miks:** seslendirme −16 LUFS; müzik her kelimenin en az 12 dB altında (yan
 zincir); ana çıkış −14 LUFS / −1,25 dBTP. Ölçüm raporu teslimle birlikte gelir.
@@ -262,8 +292,5 @@ Aynı zaman çizelgesi, ayrı kompozisyon; kırpma yok.
 2. **Seslendirme metni.** Eski sürümün metni 13 satır ve kafiyeliydi ("Aklına
    takılan her şey… bir sokak ötede cevabını bulur…"). Bu brif, yeni sahne
    saniyelerine göre yazılmış 9 satırlık taslağı esas alıyor.
-3. **Efekt kaynağı.** Efekt kütüphanesi iletilmedi. Arayüz, kâğıt, kurdele ve
-   geçiş sesleri kodla sentezlenebilir (eski sürümdeki gibi). Kuş ve çocuk sesi
-   sentezle yapay kalır; bu ikisi için ElevenLabs ses efekti üretimi (kredi
-   harcar) ya da sizin dosyalarınız daha iyi sonuç verir.
+3. **Efekt kaynağı.** Karar verildi: efektler ElevenLabs'ten.
 4. **Eski film dosyası.** 464×832 dosya ulaşmadı; referans depodaki 33,9 sn sürüm.

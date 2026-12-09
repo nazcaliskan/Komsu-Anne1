@@ -1,0 +1,287 @@
+[
+ {
+  "metin": "Gece üçte aklına takılanı sor",
+  "kayit": 1,
+  "bas": 1.6,
+  "son": 3.365,
+  "kelimeler": [
+   {
+    "k": "Gece",
+    "bas": 1.6,
+    "kare": 96
+   },
+   {
+    "k": "üçte",
+    "bas": 1.925,
+    "kare": 116
+   },
+   {
+    "k": "aklına",
+    "bas": 2.204,
+    "kare": 132
+   },
+   {
+    "k": "takılanı",
+    "bas": 2.552,
+    "kare": 153
+   },
+   {
+    "k": "sor",
+    "bas": 3.04,
+    "kare": 182
+   }
+  ]
+ },
+ {
+  "metin": "Mahallendeki anneler cevaplasın",
+  "kayit": 1,
+  "bas": 3.5,
+  "son": 5.241,
+  "kelimeler": [
+   {
+    "k": "Mahallendeki",
+    "bas": 3.5,
+    "kare": 210
+   },
+   {
+    "k": "anneler",
+    "bas": 4.15,
+    "kare": 249
+   },
+   {
+    "k": "cevaplasın",
+    "bas": 4.556,
+    "kare": 273
+   }
+  ]
+ },
+ {
+  "metin": "Tek dokunuşla grubuna katıl",
+  "kayit": 1,
+  "bas": 5.35,
+  "son": 6.941,
+  "kelimeler": [
+   {
+    "k": "Tek",
+    "bas": 5.35,
+    "kare": 321
+   },
+   {
+    "k": "dokunuşla",
+    "bas": 5.617,
+    "kare": 337
+   },
+   {
+    "k": "grubuna",
+    "bas": 6.14,
+    "kare": 368
+   },
+   {
+    "k": "katıl",
+    "bas": 6.546,
+    "kare": 393
+   }
+  ]
+ },
+ {
+  "metin": "Küçülen tulum bir sokak ötedeki bebeğe",
+  "kayit": 1,
+  "bas": 10.4,
+  "son": 13.013,
+  "kelimeler": [
+   {
+    "k": "Küçülen",
+    "bas": 10.4,
+    "kare": 624
+   },
+   {
+    "k": "tulum",
+    "bas": 10.958,
+    "kare": 657
+   },
+   {
+    "k": "bir",
+    "bas": 11.515,
+    "kare": 691
+   },
+   {
+    "k": "sokak",
+    "bas": 11.724,
+    "kare": 703
+   },
+   {
+    "k": "ötedeki",
+    "bas": 12.119,
+    "kare": 727
+   },
+   {
+    "k": "bebeğe",
+    "bas": 12.56,
+    "kare": 754
+   }
+  ]
+ },
+ {
+  "metin": "Cumartesi parkta kahve var",
+  "kayit": 1,
+  "bas": 14.4,
+  "son": 15.979,
+  "kelimeler": [
+   {
+    "k": "Cumartesi",
+    "bas": 14.4,
+    "kare": 864
+   },
+   {
+    "k": "parkta",
+    "bas": 14.993,
+    "kare": 900
+   },
+   {
+    "k": "kahve",
+    "bas": 15.364,
+    "kare": 922
+   },
+   {
+    "k": "var",
+    "bas": 15.736,
+    "kare": 944
+   }
+  ]
+ },
+ {
+  "metin": "Kreşi doktoru kremi anneler önersin",
+  "kayit": 1,
+  "bas": 19.4,
+  "son": 21.78,
+  "kelimeler": [
+   {
+    "k": "Kreşi",
+    "bas": 19.4,
+    "kare": 1164
+   },
+   {
+    "k": "doktoru",
+    "bas": 19.945,
+    "kare": 1197
+   },
+   {
+    "k": "kremi",
+    "bas": 20.468,
+    "kare": 1228
+   },
+   {
+    "k": "anneler",
+    "bas": 20.839,
+    "kare": 1250
+   },
+   {
+    "k": "önersin",
+    "bas": 21.281,
+    "kare": 1277
+   }
+  ]
+ },
+ {
+  "metin": "Bebeğin sosyal büyüsün",
+  "kayit": 1,
+  "bas": 25.2,
+  "son": 26.547,
+  "kelimeler": [
+   {
+    "k": "Bebeğin",
+    "bas": 25.2,
+    "kare": 1512
+   },
+   {
+    "k": "sosyal",
+    "bas": 25.63,
+    "kare": 1538
+   },
+   {
+    "k": "büyüsün",
+    "bas": 26.118,
+    "kare": 1567
+   }
+  ]
+ },
+ {
+  "metin": "Bizim mahallemiz vardı onun Annea'sı var",
+  "kayit": 1,
+  "bas": 27.4,
+  "son": 30.116,
+  "kelimeler": [
+   {
+    "k": "Bizim",
+    "bas": 27.4,
+    "kare": 1644
+   },
+   {
+    "k": "mahallemiz",
+    "bas": 27.736,
+    "kare": 1664
+   },
+   {
+    "k": "vardı",
+    "bas": 28.34,
+    "kare": 1700
+   },
+   {
+    "k": "onun",
+    "bas": 28.967,
+    "kare": 1738
+   },
+   {
+    "k": "Annea'sı",
+    "bas": 29.304,
+    "kare": 1758
+   },
+   {
+    "k": "var",
+    "bas": 29.849,
+    "kare": 1791
+   }
+  ]
+ },
+ {
+  "metin": "Annea",
+  "kayit": 2,
+  "bas": 31.1,
+  "son": 31.599,
+  "kelimeler": [
+   {
+    "k": "Annea",
+    "bas": 31.1,
+    "kare": 1866
+   }
+  ]
+ },
+ {
+  "metin": "Annelik birlikte daha kolay",
+  "kayit": 2,
+  "bas": 31.75,
+  "son": 33.747,
+  "kelimeler": [
+   {
+    "k": "Annelik",
+    "bas": 31.75,
+    "kare": 1905
+   },
+   {
+    "k": "birlikte",
+    "bas": 32.679,
+    "kare": 1961
+   },
+   {
+    "k": "daha",
+    "bas": 33.132,
+    "kare": 1988
+   },
+   {
+    "k": "kolay",
+    "bas": 33.352,
+    "kare": 2001
+   }
+  ]
+ }
+]
