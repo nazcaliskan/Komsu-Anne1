@@ -25,6 +25,9 @@ CEVAP = [("Elif", "Bizde beyaz gürültü işe yaradı.", "a"),
          ("Zeynep", "Akşam banyosu mucize oldu.", "b"),
          ("Merve", "Geçecek, yalnız değilsin.", "d")]
 ETIKET = "2 sokak ötede"
+# Soru sayfasının metinleri. Film bu varsayılanları kullanır; kısa reels'ler (film/reels.py) konuya göre değiştirir.
+SAYFA = {"baslik": "Soru sor", "alan": "Sorun", "ipucu": "Durumu biraz anlatırsan yanıtlar daha isabetli olur.",
+         "etiketler": ["Uyku", "Beslenme", "Sağlık", "Gelişim"], "liste": "Yakınındaki annelerden", "bos": "Aklındaki soruyu yaz…"}
 KART_SURE = 0.33
 GOVDE_RENK = (50, 42, 40)
 
@@ -135,16 +138,16 @@ def _kart_zemin(im, x0, y0, x1, y1, r=44):
 def _soru_taban():
     im = np.empty((UH, UW, 3), np.uint8)
     im[:] = KREM
-    _ust(im, "Soru sor")
+    _ust(im, SAYFA["baslik"])
     _kart_zemin(im, 30, 220, 750, 650)
-    yaz(im, "Sorun", 60, 290, "nunito", 32, METIN, 800)
+    yaz(im, SAYFA["alan"], 60, 290, "nunito", 32, METIN, 800)
     kutu(im, *ALAN, 28, (255, 253, 251), cerceve=CIZGI_GRI, cerceve_kalinlik=3)
-    yaz(im, "Durumu biraz anlatırsan yanıtlar daha isabetli olur.", 60, 484, "nunito", 25, METIN3, 600)
+    yaz(im, SAYFA["ipucu"], 60, 484, "nunito", 25, METIN3, 600)
     x = 60
-    for ad, sec in [("Uyku", True), ("Beslenme", False), ("Sağlık", False), ("Gelişim", False)]:
+    for ad, sec in [(e, n == 0) for n, e in enumerate(SAYFA["etiketler"])]:
         x += 14 + (_hap(im, x, 530, ad, 28, NIL_KOYU, NIL_ACIK, 60, cerceve=NIL) if sec
                    else _hap(im, x, 530, ad, 28, METIN2, KREM2, 60))
-    yaz(im, "Yakınındaki annelerden", 40, 730, "nunito", 36, METIN, 800)
+    yaz(im, SAYFA["liste"], 40, 730, "nunito", 36, METIN, 800)
     for x0, y0, x1, y1 in YUVA:                                   # yanıt bekleyen iskelet kartlar
         _kart_zemin(im, x0, y0, x1, y1, 36)
         daire(im, x0 + 86, (y0 + y1) / 2, 46, KREM2)
@@ -194,7 +197,7 @@ def _soru(t):
         k = n
     x = 86.0
     if k == 0:
-        yaz(im, "Aklındaki soruyu yaz…", x, 386, "nunito", 44, METIN3, 600, alfa=0.9)
+        yaz(im, SAYFA["bos"], x, 386, "nunito", 44, METIN3, 600, alfa=0.9)
     else:
         x += yaz(im, Z.YAZI[:k], x, 386, "nunito", 44, METIN, 700)
     yaziyor = Z.YAZI_BAS <= t <= Z.YAZI_SON + 0.1
