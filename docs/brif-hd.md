@@ -197,59 +197,64 @@ Kelime kareleri kayıttan ölçülür; "onun" satırı sesin o kelimesine oturur
 
 ## 5. Seslendirme (Aşama 3'te kilitlendi)
 
-ElevenLabs, ses: **Ezgi** ("Ezgi - Cute", Türkçe, `XjxV2uE0ZjxxzwMtx4Zx`).
-Metnin tamamı tek istekte. İlk tur (`eleven_multilingual_v2`, kayıt 1–2) düz
-bulundu; ikinci turda `eleven_v3` ve satır başı ton yönergeleriyle (neşeli,
-gülümseyen, sıcak) 2 kayıt daha alındı (kayıt 3–4). Yazıya dökerek denetim:
-kayıt 3'te iki kelime şüpheli ("sokak ötedeki", "büyüsün"), **kayıt 4 kelimesi
-kelimesine doğru ve seçildi**.
+ElevenLabs, ses: **Eda Atlas** ("Smooth, Clear and Balanced", Türkçe reklam sesi,
+`mBUB5zYuPwfVE6DTcEjf`), model `eleven_multilingual_v2`. Ezgi iki turda denendi
+ve beğenilmedi; beş aday arasından Eda seçildi.
 
-Satırlar kayıttaki sessizliklerden kesilip aşağıdaki anlara oturtuldu; iz
-−16,0 LUFS, tepe −2,5 dBFS. Dosyalar: `cikti/ses/hd_seslendirme.mp3` (filmdeki
-yerleşim), `hd_ezgi_pozitif_ham.mp3` (ham kayıt 4), `kilit_hd.json` (kelime kareleri).
+Metnin tamamı tek istekte, satır aralarında 0,6 sn durak; 2 kayıt (30,7 sn ve
+31,5 sn). İkisi de yazıya dökülerek denetlendi: kelimesi kelimesine doğru.
+1–8. satırlar kayıt 3'ten (daha derli toplu), 9. satır kayıt 2'den (daha kısa,
+film sonuna rahat sığıyor). İz −16,1 LUFS, tepe −1,5 dBFS.
+Dosyalar: `cikti/ses/hd_seslendirme.mp3` (filmdeki yerleşim), `hd_eda_ham.mp3`
+(ham kayıt), `kilit_hd.json` (kelime kareleri).
 
 | # | Satır | Başlar | Biter | Kelime kareleri |
 |---|---|---|---|---|
-| 1 | "Gece üçte aklına takılanı sor." | 1,60 | 3,26 | Gece 96 · üçte 115 · aklına 136 · takılanı 159 · sor 183 |
-| 2 | "Mahallendeki anneler cevaplasın." | 3,45 | 5,26 | Mahallendeki 207 · anneler 252 · cevaplasın 276 |
-| 3 | "Tek dokunuşla grubuna katıl." | 5,40 | 6,92 | Tek 324 · dokunuşla 339 · grubuna 373 · katıl 398 |
-| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,40 | 12,73 | Küçülen 624 · tulum 654 · bir 680 · sokak 695 · ötedeki 718 · bebeğe 740 |
-| 5 | "Cumartesi parkta kahve var." | 14,40 | 16,05 | Cumartesi 864 · parkta 899 · kahve 928 · var 946 |
-| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,40 | 22,21 | Kreşi 1164 · doktoru 1213 · kremi 1245 · anneler 1276 · önersin 1300 |
-| 7 | "Bebeğin sosyal büyüsün." | 25,20 | 26,61 | Bebeğin 1512 · sosyal 1541 · büyüsün 1570 |
-| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,40 | 30,27 | Bizim 1644 · mahallemiz 1661 · vardı 1697 · onun 1743 · Annea'sı 1766 · var 1803 |
-| 9a | "Annea." | 31,10 | 31,60 | Annea 1866 |
-| 9b | "Annelik, birlikte daha kolay." | 31,75 | 33,46 | Annelik 1905 · birlikte 1948 · daha 1974 · kolay 1996 |
+| 1 | "Gece üçte aklına takılanı sor." | 0,90 | 2,84 | Gece 54 · üçte 75 · aklına 98 · takılanı 127 · sor 153 |
+| 2 | "Mahallendeki anneler cevaplasın." | 3,00 | 5,17 | Mahallendeki 180 · anneler 231 · cevaplasın 262 |
+| 3 | "Tek dokunuşla grubuna katıl." | 5,30 | 7,18 | Tek 318 · dokunuşla 335 · grubuna 375 · katıl 406 |
+| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,20 | 13,39 | Küçülen 612 · tulum 645 · bir 689 · sokak 707 · ötedeki 745 · bebeğe 777 |
+| 5 | "Cumartesi parkta kahve var." | 14,40 | 16,01 | Cumartesi 864 · parkta 902 · kahve 929 · var 952 |
+| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,40 | 22,55 | Kreşi 1164 · doktoru 1215 · kremi 1265 · anneler 1295 · önersin 1320 |
+| 7 | "Bebeğin sosyal büyüsün." | 25,20 | 26,57 | Bebeğin 1512 · sosyal 1539 · büyüsün 1568 |
+| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,20 | 30,31 | Bizim 1632 · mahallemiz 1651 · vardı 1693 · onun 1738 · Annea'sı 1763 · var 1805 |
+| 9a | "Annea." | 31,05 | 31,59 | Annea 1863 |
+| 9b | "Annelik, birlikte daha kolay." | 31,70 | 33,65 | Annelik 1902 · birlikte 1952 · daha 1977 · kolay 1999 |
 
-Kelime kareleri ±6 kare hassasiyetle ölçüldü (yazıya döküm); kart ve yazı
-eşlemesi için yeterli.
+Kelime kareleri ±6 kare hassasiyetle ölçüldü (yazıya döküm).
 
-Kayda göre taslaktan sapmalar (sahne sınırları değişmedi):
+Eda daha sakin okuyor (satırlar taslaktan 0,3–0,8 sn uzun). Sahne sınırları
+değişmedi; kayan anlar:
 
-- Satır 1, 1,4 sn'ye sığmadı (1,66 sn). 2,2 yerine **1,60**'ta başlıyor: pin
-  halkaları sönerken, telefon yükselirken.
-- Satır 2 3,6 → **3,45**; satır 3 5,2 → **5,40**.
-- 9. satır "Annea." (31,10, vuruşun hemen ardı) ve "Annelik, birlikte daha
-  kolay." (31,75) olarak iki parça; 33,46'da bitiyor.
+- Satır 1 2,2 → **0,90** (pin konduktan hemen sonra, halkalar yayılırken);
+  satır 2 3,6 → **3,00**; satır 3 5,2 → **5,30**, son hecesi mahalleye inişin
+  ilk karelerine taşıyor (7,18).
+- Satır 4 10,4 → **10,20**; satır 8 27,4 → **27,20**.
+- 9. satır iki parça: "Annea." 31,05 (vuruşun hemen ardı), "Annelik, birlikte
+  daha kolay." 31,70; 33,65'te bitiyor.
 
 Sese kilitlenen ekran olayları (bölüm 4 tablolarındaki değerlerin yerini alır):
 
 | Olay | Eski kare | Yeni kare | Bağlandığı kelime |
 |---|---|---|---|
-| S3 çizgi düğmeyi doldurur | 336–366 | 360–390 | "grubuna" 373 |
-| S3 dokunuş | 372 | 398 | "katıl" |
-| S3 "Hoş geldin!" | 378 | 404 | — |
-| S3 ekranın içinden geçiş | 396–420 | 408–428 | — |
-| S7 kart 1 / 2 / 3 | 1176 / 1212 / 1248 | 1164 / 1213 / 1245 | "Kreşi" / "doktoru" / "kremi" |
-| S7 çizgi kalkana kıvrılır | 1284–1344 | 1300–1350 | "önersin" bitince |
-| S8 "Bebeğin" / "sosyal" / "büyüsün." | — | 1512 / 1541 / 1570 | aynı kelimeler |
-| S8 "büyüsün" altı çizilir | 1572–1596 | 1578–1602 | — |
-| S9 "Bizim" / "mahallemiz" / "vardı;" | — | 1644 / 1661 / 1697 | aynı kelimeler |
-| S9 evler iki pine toplanır | 1716–1752 | 1710–1743 | "onun"dan önce |
-| S9 "onun" / "Annea'sı" / "var." | — | 1743 / 1766 / 1803 | aynı kelimeler |
-| S9 "Annea'sı" altı çizilir | — | 1778–1802 | — |
-| S10 "Annea" yazısı açılır | 1872–1896 | 1866–1890 | "Annea" |
-| S10 "Annelik, birlikte daha kolay." | 1914 | 1905 | "Annelik" |
+| S3 çizgi düğmeyi doldurur | 336–366 | 360–390 | "grubuna" 375 |
+| S3 dokunuş | 372 | 396 | "katıl" 406'nın hemen önü |
+| S3 "Hoş geldin!" | 378 | 402 | — |
+| S3 ekranın içinden geçiş | 396–420 | 411–429 | — |
+| S5 bildirim | 798 | 807 | "bebeğe" bitince |
+| S7 kart 1 / 2 / 3 | 1176 / 1212 / 1248 | 1164 / 1215 / 1265 | "Kreşi" / "doktoru" / "kremi" |
+| S7 çizgi kalkanı çizer | 1284–1344 | 1350–1398 | "önersin" bitince |
+| S7 başlık / alt başlık | 1344 / 1362 | 1398 / 1413 | — |
+| S7 rozetler | 1380 / 1392 / 1404 | 1422 / 1434 / 1446 | — |
+| S8 "Bebeğin" / "sosyal" / "büyüsün." | — | 1512 / 1539 / 1568 | aynı kelimeler |
+| S8 "büyüsün" altı çizilir | 1572–1596 | 1576–1600 | — |
+| S9 evler çizilir | 1620–1680 | 1620–1690 | — |
+| S9 "Bizim" / "mahallemiz" / "vardı;" | — | 1632 / 1651 / 1693 | aynı kelimeler |
+| S9 evler iki pine toplanır | 1716–1752 | 1704–1738 | "onun"dan önce |
+| S9 "onun" / "Annea'sı" / "var." | — | 1738 / 1763 / 1805 | aynı kelimeler |
+| S9 "Annea'sı" altı çizilir | — | 1775–1799 | — |
+| S10 "Annea" yazısı açılır | 1872–1896 | 1863–1887 | "Annea" |
+| S10 "Annelik, birlikte daha kolay." | 1914 | 1902 | "Annelik" |
 | S10 etiketler | 1932–1959 | 1950 / 1962 / 1974 / 1986 | — |
 | S10 "Hemen katıl" / annea.app | 1974 / 1986 | 1998 / 2007 | — |
 

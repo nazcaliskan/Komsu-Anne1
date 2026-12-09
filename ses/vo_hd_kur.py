@@ -5,10 +5,13 @@ from scipy.ndimage import maximum_filter1d, uniform_filter1d
 import zaman_hd as Z
 SR = 48000
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = os.path.dirname(BURASI)
-r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{BURASI}/vo_hd/ezgi_{Z.VO_KAYIT}.mp3", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
-ses = np.frombuffer(r.stdout, np.float32)
+def oku(no):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{BURASI}/vo_hd/{Z.VO_SES}_{no}.mp3", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32)
+kayit = {no: oku(no) for no in {v[0] for v in Z.VO}}
 iz = np.zeros(int(Z.SURE * SR), np.float32); kilit = []
-for (b, s), film, kel in Z.VO:
+for no, (b, s), film, kel in Z.VO:
+    ses = kayit[no]
     on, arka = min(0.04, b), 0.18
     a = ses[int((b - on) * SR):int((s + arka) * SR)].copy()
     n0, n1 = int(0.02 * SR), int(0.14 * SR)

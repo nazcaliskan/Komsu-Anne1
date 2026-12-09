@@ -1,126 +1,126 @@
 [
  {
   "metin": "Gece üçte aklına takılanı sor.",
-  "bas": 1.6,
-  "son": 3.26,
+  "bas": 0.9,
+  "son": 2.84,
   "kelimeler": [
    {
     "k": "Gece",
-    "bas": 1.6,
-    "kare": 96
+    "bas": 0.9,
+    "kare": 54
    },
    {
     "k": "üçte",
-    "bas": 1.91,
-    "kare": 115
+    "bas": 1.25,
+    "kare": 75
    },
    {
     "k": "aklına",
-    "bas": 2.27,
-    "kare": 136
+    "bas": 1.63,
+    "kare": 98
    },
    {
     "k": "takılanı",
-    "bas": 2.65,
-    "kare": 159
+    "bas": 2.11,
+    "kare": 127
    },
    {
     "k": "sor.",
-    "bas": 3.05,
-    "kare": 183
+    "bas": 2.55,
+    "kare": 153
    }
   ]
  },
  {
   "metin": "Mahallendeki anneler cevaplasın.",
-  "bas": 3.45,
-  "son": 5.26,
+  "bas": 3.0,
+  "son": 5.17,
   "kelimeler": [
    {
     "k": "Mahallendeki",
-    "bas": 3.45,
-    "kare": 207
+    "bas": 3.0,
+    "kare": 180
    },
    {
     "k": "anneler",
-    "bas": 4.2,
-    "kare": 252
+    "bas": 3.85,
+    "kare": 231
    },
    {
     "k": "cevaplasın.",
-    "bas": 4.6,
-    "kare": 276
+    "bas": 4.37,
+    "kare": 262
    }
   ]
  },
  {
   "metin": "Tek dokunuşla grubuna katıl.",
-  "bas": 5.4,
-  "son": 6.92,
+  "bas": 5.3,
+  "son": 7.18,
   "kelimeler": [
    {
     "k": "Tek",
-    "bas": 5.4,
-    "kare": 324
+    "bas": 5.3,
+    "kare": 318
    },
    {
     "k": "dokunuşla",
-    "bas": 5.65,
-    "kare": 339
+    "bas": 5.59,
+    "kare": 335
    },
    {
     "k": "grubuna",
-    "bas": 6.21,
-    "kare": 373
+    "bas": 6.25,
+    "kare": 375
    },
    {
     "k": "katıl.",
-    "bas": 6.63,
-    "kare": 398
+    "bas": 6.77,
+    "kare": 406
    }
   ]
  },
  {
   "metin": "Küçülen tulum, bir sokak ötedeki bebeğe.",
-  "bas": 10.4,
-  "son": 12.73,
+  "bas": 10.2,
+  "son": 13.39,
   "kelimeler": [
    {
     "k": "Küçülen",
-    "bas": 10.4,
-    "kare": 624
+    "bas": 10.2,
+    "kare": 612
    },
    {
     "k": "tulum,",
-    "bas": 10.9,
-    "kare": 654
+    "bas": 10.75,
+    "kare": 645
    },
    {
     "k": "bir",
-    "bas": 11.34,
-    "kare": 680
+    "bas": 11.48,
+    "kare": 689
    },
    {
     "k": "sokak",
-    "bas": 11.58,
-    "kare": 695
+    "bas": 11.79,
+    "kare": 707
    },
    {
     "k": "ötedeki",
-    "bas": 11.96,
-    "kare": 718
+    "bas": 12.41,
+    "kare": 745
    },
    {
     "k": "bebeğe.",
-    "bas": 12.34,
-    "kare": 740
+    "bas": 12.95,
+    "kare": 777
    }
   ]
  },
  {
   "metin": "Cumartesi parkta kahve var.",
   "bas": 14.4,
-  "son": 16.05,
+  "son": 16.01,
   "kelimeler": [
    {
     "k": "Cumartesi",
@@ -129,25 +129,25 @@
    },
    {
     "k": "parkta",
-    "bas": 14.99,
-    "kare": 899
+    "bas": 15.03,
+    "kare": 902
    },
    {
     "k": "kahve",
-    "bas": 15.47,
-    "kare": 928
+    "bas": 15.49,
+    "kare": 929
    },
    {
     "k": "var.",
-    "bas": 15.77,
-    "kare": 946
+    "bas": 15.87,
+    "kare": 952
    }
   ]
  },
  {
   "metin": "Kreşi, doktoru, kremi anneler önersin.",
   "bas": 19.4,
-  "son": 22.21,
+  "son": 22.55,
   "kelimeler": [
    {
     "k": "Kreşi,",
@@ -156,30 +156,30 @@
    },
    {
     "k": "doktoru,",
-    "bas": 20.21,
-    "kare": 1213
+    "bas": 20.25,
+    "kare": 1215
    },
    {
     "k": "kremi",
-    "bas": 20.75,
-    "kare": 1245
+    "bas": 21.08,
+    "kare": 1265
    },
    {
     "k": "anneler",
-    "bas": 21.27,
-    "kare": 1276
+    "bas": 21.58,
+    "kare": 1295
    },
    {
     "k": "önersin.",
-    "bas": 21.67,
-    "kare": 1300
+    "bas": 22.0,
+    "kare": 1320
    }
   ]
  },
  {
   "metin": "Bebeğin sosyal büyüsün.",
   "bas": 25.2,
-  "son": 26.61,
+  "son": 26.57,
   "kelimeler": [
    {
     "k": "Bebeğin",
@@ -188,89 +188,89 @@
    },
    {
     "k": "sosyal",
-    "bas": 25.68,
-    "kare": 1541
+    "bas": 25.65,
+    "kare": 1539
    },
    {
     "k": "büyüsün.",
-    "bas": 26.16,
-    "kare": 1570
+    "bas": 26.13,
+    "kare": 1568
    }
   ]
  },
  {
   "metin": "Bizim mahallemiz vardı; onun Annea'sı var.",
-  "bas": 27.4,
-  "son": 30.27,
+  "bas": 27.2,
+  "son": 30.31,
   "kelimeler": [
    {
     "k": "Bizim",
-    "bas": 27.4,
-    "kare": 1644
+    "bas": 27.2,
+    "kare": 1632
    },
    {
     "k": "mahallemiz",
-    "bas": 27.69,
-    "kare": 1661
+    "bas": 27.52,
+    "kare": 1651
    },
    {
     "k": "vardı;",
-    "bas": 28.29,
-    "kare": 1697
+    "bas": 28.22,
+    "kare": 1693
    },
    {
     "k": "onun",
-    "bas": 29.05,
-    "kare": 1743
+    "bas": 28.97,
+    "kare": 1738
    },
    {
     "k": "Annea'sı",
-    "bas": 29.43,
-    "kare": 1766
+    "bas": 29.38,
+    "kare": 1763
    },
    {
     "k": "var.",
-    "bas": 30.05,
-    "kare": 1803
+    "bas": 30.08,
+    "kare": 1805
    }
   ]
  },
  {
   "metin": "Annea.",
-  "bas": 31.1,
-  "son": 31.6,
+  "bas": 31.05,
+  "son": 31.59,
   "kelimeler": [
    {
     "k": "Annea.",
-    "bas": 31.1,
-    "kare": 1866
+    "bas": 31.05,
+    "kare": 1863
    }
   ]
  },
  {
   "metin": "Annelik, birlikte daha kolay.",
-  "bas": 31.75,
-  "son": 33.46,
+  "bas": 31.7,
+  "son": 33.65,
   "kelimeler": [
    {
     "k": "Annelik,",
-    "bas": 31.75,
-    "kare": 1905
+    "bas": 31.7,
+    "kare": 1902
    },
    {
     "k": "birlikte",
-    "bas": 32.46,
-    "kare": 1948
+    "bas": 32.54,
+    "kare": 1952
    },
    {
     "k": "daha",
-    "bas": 32.9,
-    "kare": 1974
+    "bas": 32.95,
+    "kare": 1977
    },
    {
     "k": "kolay.",
-    "bas": 33.26,
-    "kare": 1996
+    "bas": 33.31,
+    "kare": 1999
    }
   ]
  }
