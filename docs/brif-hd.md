@@ -197,51 +197,57 @@ Kelime kareleri kayıttan ölçülür; "onun" satırı sesin o kelimesine oturur
 
 ## 5. Seslendirme (Aşama 3'te kilitlendi)
 
-ElevenLabs, ses: **Ezgi** ("Ezgi - Cute", Türkçe, `XjxV2uE0ZjxxzwMtx4Zx`), model
-`eleven_multilingual_v2`. Metnin tamamı tek istekte, satır aralarında 0,6 sn
-durak, karakter zaman damgalarıyla; 2 kayıt (26,2 sn ve 27,3 sn). İkisi de yazıya
-dökülerek denetlendi: kelimesi kelimesine doğru.
+ElevenLabs, ses: **Ezgi** ("Ezgi - Cute", Türkçe, `XjxV2uE0ZjxxzwMtx4Zx`).
+Metnin tamamı tek istekte. İlk tur (`eleven_multilingual_v2`, kayıt 1–2) düz
+bulundu; ikinci turda `eleven_v3` ve satır başı ton yönergeleriyle (neşeli,
+gülümseyen, sıcak) 2 kayıt daha alındı (kayıt 3–4). Yazıya dökerek denetim:
+kayıt 3'te iki kelime şüpheli ("sokak ötedeki", "büyüsün"), **kayıt 4 kelimesi
+kelimesine doğru ve seçildi**.
 
-Seçim: 1–8. satırlar **kayıt 1** (daha doğal hız), 9. satır **kayıt 2** (yalnız
-söylenen "Annea" orada daha net). Satırlar kesilip aşağıdaki anlara oturtuldu;
-iz −16,0 LUFS. Dosyalar: `cikti/ses/hd_seslendirme.mp3` (filmdeki yerleşim),
-`hd_ezgi_kayit1.mp3`, `hd_ezgi_kayit2.mp3` (ham kayıtlar), `kilit_hd.json`
-(her kelimenin karesi).
+Satırlar kayıttaki sessizliklerden kesilip aşağıdaki anlara oturtuldu; iz
+−16,0 LUFS, tepe −2,5 dBFS. Dosyalar: `cikti/ses/hd_seslendirme.mp3` (filmdeki
+yerleşim), `hd_ezgi_pozitif_ham.mp3` (ham kayıt 4), `kilit_hd.json` (kelime kareleri).
 
 | # | Satır | Başlar | Biter | Kelime kareleri |
 |---|---|---|---|---|
-| 1 | "Gece üçte aklına takılanı sor." | 1,60 | 3,37 | Gece 96 · üçte 116 · aklına 132 · takılanı 153 · sor 182 |
-| 2 | "Mahallendeki anneler cevaplasın." | 3,50 | 5,24 | Mahallendeki 210 · anneler 249 · cevaplasın 273 |
-| 3 | "Tek dokunuşla grubuna katıl." | 5,35 | 6,94 | Tek 321 · dokunuşla 337 · grubuna 368 · katıl 393 |
-| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,40 | 13,01 | Küçülen 624 · tulum 657 · bir 691 · sokak 703 · ötedeki 727 · bebeğe 754 |
-| 5 | "Cumartesi parkta kahve var." | 14,40 | 15,98 | Cumartesi 864 · parkta 900 · kahve 922 · var 944 |
-| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,40 | 21,78 | Kreşi 1164 · doktoru 1197 · kremi 1228 · anneler 1250 · önersin 1277 |
-| 7 | "Bebeğin sosyal büyüsün." | 25,20 | 26,55 | Bebeğin 1512 · sosyal 1538 · büyüsün 1567 |
-| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,40 | 30,12 | Bizim 1644 · mahallemiz 1664 · vardı 1700 · onun 1738 · Annea'sı 1758 · var 1791 |
+| 1 | "Gece üçte aklına takılanı sor." | 1,60 | 3,26 | Gece 96 · üçte 115 · aklına 136 · takılanı 159 · sor 183 |
+| 2 | "Mahallendeki anneler cevaplasın." | 3,45 | 5,26 | Mahallendeki 207 · anneler 252 · cevaplasın 276 |
+| 3 | "Tek dokunuşla grubuna katıl." | 5,40 | 6,92 | Tek 324 · dokunuşla 339 · grubuna 373 · katıl 398 |
+| 4 | "Küçülen tulum, bir sokak ötedeki bebeğe." | 10,40 | 12,73 | Küçülen 624 · tulum 654 · bir 680 · sokak 695 · ötedeki 718 · bebeğe 740 |
+| 5 | "Cumartesi parkta kahve var." | 14,40 | 16,05 | Cumartesi 864 · parkta 899 · kahve 928 · var 946 |
+| 6 | "Kreşi, doktoru, kremi anneler önersin." | 19,40 | 22,21 | Kreşi 1164 · doktoru 1213 · kremi 1245 · anneler 1276 · önersin 1300 |
+| 7 | "Bebeğin sosyal büyüsün." | 25,20 | 26,61 | Bebeğin 1512 · sosyal 1541 · büyüsün 1570 |
+| 8 | "Bizim mahallemiz vardı; onun Annea'sı var." | 27,40 | 30,27 | Bizim 1644 · mahallemiz 1661 · vardı 1697 · onun 1743 · Annea'sı 1766 · var 1803 |
 | 9a | "Annea." | 31,10 | 31,60 | Annea 1866 |
-| 9b | "Annelik, birlikte daha kolay." | 31,75 | 33,75 | Annelik 1905 · birlikte 1961 · daha 1988 · kolay 2001 |
+| 9b | "Annelik, birlikte daha kolay." | 31,75 | 33,46 | Annelik 1905 · birlikte 1948 · daha 1974 · kolay 1996 |
+
+Kelime kareleri ±6 kare hassasiyetle ölçüldü (yazıya döküm); kart ve yazı
+eşlemesi için yeterli.
 
 Kayda göre taslaktan sapmalar (sahne sınırları değişmedi):
 
-- Satır 1, 1,4 sn'ye sığmadı (1,76 sn). 2,2 yerine **1,60**'ta başlıyor: pin
+- Satır 1, 1,4 sn'ye sığmadı (1,66 sn). 2,2 yerine **1,60**'ta başlıyor: pin
   halkaları sönerken, telefon yükselirken.
-- Satır 2 3,6 → **3,50**; satır 3 5,2 → **5,35**.
-- 9. satır 3,1 sn sürüyor; "Annea." ile "Annelik" arasındaki durak kısaltılıp iki
-  parça hâlinde yerleştirildi, 33,75'te bitiyor.
+- Satır 2 3,6 → **3,45**; satır 3 5,2 → **5,40**.
+- 9. satır "Annea." (31,10, vuruşun hemen ardı) ve "Annelik, birlikte daha
+  kolay." (31,75) olarak iki parça; 33,46'da bitiyor.
 
 Sese kilitlenen ekran olayları (bölüm 4 tablolarındaki değerlerin yerini alır):
 
 | Olay | Eski kare | Yeni kare | Bağlandığı kelime |
 |---|---|---|---|
-| S3 çizgi düğmeyi doldurur | 336–366 | 354–384 | "grubuna" 368 |
-| S3 dokunuş | 372 | 393 | "katıl" |
-| S3 "Hoş geldin!" | 378 | 399 | — |
-| S3 ekranın içinden geçiş | 396–420 | 405–426 | — |
-| S7 kart 1 / 2 / 3 | 1176 / 1212 / 1248 | 1164 / 1197 / 1228 | "Kreşi" / "doktoru" / "kremi" |
-| S8 "Bebeğin" / "sosyal" / "büyüsün." | — | 1512 / 1538 / 1567 | aynı kelimeler |
-| S9 "Bizim" / "mahallemiz" / "vardı;" | — | 1644 / 1664 / 1700 | aynı kelimeler |
-| S9 "onun" / "Annea'sı" / "var." | — | 1738 / 1758 / 1791 | aynı kelimeler |
-| S9 "Annea'sı" altı çizilir | — | 1770–1794 | — |
+| S3 çizgi düğmeyi doldurur | 336–366 | 360–390 | "grubuna" 373 |
+| S3 dokunuş | 372 | 398 | "katıl" |
+| S3 "Hoş geldin!" | 378 | 404 | — |
+| S3 ekranın içinden geçiş | 396–420 | 408–428 | — |
+| S7 kart 1 / 2 / 3 | 1176 / 1212 / 1248 | 1164 / 1213 / 1245 | "Kreşi" / "doktoru" / "kremi" |
+| S7 çizgi kalkana kıvrılır | 1284–1344 | 1300–1350 | "önersin" bitince |
+| S8 "Bebeğin" / "sosyal" / "büyüsün." | — | 1512 / 1541 / 1570 | aynı kelimeler |
+| S8 "büyüsün" altı çizilir | 1572–1596 | 1578–1602 | — |
+| S9 "Bizim" / "mahallemiz" / "vardı;" | — | 1644 / 1661 / 1697 | aynı kelimeler |
+| S9 evler iki pine toplanır | 1716–1752 | 1710–1743 | "onun"dan önce |
+| S9 "onun" / "Annea'sı" / "var." | — | 1743 / 1766 / 1803 | aynı kelimeler |
+| S9 "Annea'sı" altı çizilir | — | 1778–1802 | — |
 | S10 "Annea" yazısı açılır | 1872–1896 | 1866–1890 | "Annea" |
 | S10 "Annelik, birlikte daha kolay." | 1914 | 1905 | "Annelik" |
 | S10 etiketler | 1932–1959 | 1950 / 1962 / 1974 / 1986 | — |

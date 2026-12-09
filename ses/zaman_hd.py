@@ -9,16 +9,18 @@ IZGARA = -0.2                     # ölçü başları: IZGARA + n*OLCU -> 2.2, 4
 
 SAHNE = {"S1": 0.0, "S2": 2.0, "S3": 5.0, "S4": 7.0, "S5": 10.0, "S6": 14.0, "S7": 19.0, "S8": 25.0, "S9": 27.0, "S10": 31.0}
 
-# (satır no, kayıt, kelime aralığı, başlangıç sn). Son satır iki parçaya bölünür.
+# Seçilen kayıt: ezgi_4 (eleven_v3, pozitif ton yönergeli). Her bölüt: kayıttaki (baş, son) sn,
+# filmdeki başlangıç sn, kelimeler (kayıttaki sn). Bölüt sınırları sessizlikten, kelimeler yazıya dökümden ölçüldü.
+VO_KAYIT = 4
 VO = [
-    (0, 1, None, 1.60),     # Gece üçte aklına takılanı sor.
-    (1, 1, None, 3.50),     # Mahallendeki anneler cevaplasın.
-    (2, 1, None, 5.35),     # Tek dokunuşla grubuna katıl.
-    (3, 1, None, 10.40),    # Küçülen tulum, bir sokak ötedeki bebeğe.
-    (4, 1, None, 14.40),    # Cumartesi parkta kahve var.
-    (5, 1, None, 19.40),    # Kreşi, doktoru, kremi anneler önersin.
-    (6, 1, None, 25.20),    # Bebeğin sosyal büyüsün.
-    (7, 1, None, 27.40),    # Bizim mahallemiz vardı; onun Annea'sı var.
-    (8, 2, (0, 1), 31.10),  # Annea.
-    (8, 2, (1, 5), 31.75),  # Annelik, birlikte daha kolay.
+    ((0.05, 1.71), 1.60, [("Gece", 0.05), ("üçte", 0.36), ("aklına", 0.72), ("takılanı", 1.10), ("sor.", 1.50)]),
+    ((2.65, 4.46), 3.45, [("Mahallendeki", 2.65), ("anneler", 3.40), ("cevaplasın.", 3.80)]),
+    ((5.55, 7.07), 5.40, [("Tek", 5.55), ("dokunuşla", 5.80), ("grubuna", 6.36), ("katıl.", 6.78)]),
+    ((8.22, 10.55), 10.40, [("Küçülen", 8.22), ("tulum,", 8.72), ("bir", 9.16), ("sokak", 9.40), ("ötedeki", 9.78), ("bebeğe.", 10.16)]),
+    ((11.69, 13.34), 14.40, [("Cumartesi", 11.69), ("parkta", 12.28), ("kahve", 12.76), ("var.", 13.06)]),
+    ((14.13, 16.94), 19.40, [("Kreşi,", 14.13), ("doktoru,", 14.94), ("kremi", 15.48), ("anneler", 16.00), ("önersin.", 16.40)]),
+    ((17.58, 18.99), 25.20, [("Bebeğin", 17.58), ("sosyal", 18.06), ("büyüsün.", 18.54)]),
+    ((19.59, 22.46), 27.40, [("Bizim", 19.59), ("mahallemiz", 19.88), ("vardı;", 20.48), ("onun", 21.24), ("Annea'sı", 21.62), ("var.", 22.24)]),
+    ((23.14, 23.64), 31.10, [("Annea.", 23.14)]),
+    ((24.25, 25.96), 31.75, [("Annelik,", 24.25), ("birlikte", 24.96), ("daha", 25.40), ("kolay.", 25.76)]),
 ]
