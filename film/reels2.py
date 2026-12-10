@@ -1,0 +1,475 @@
+"""Annea reels, ikinci seri: her reels ayrı bir fikir, ayrı bir görsel dil.
+Seslendirme bir annenin ağzından, tek nefeste (ses/vo_r2); sahne olayları kelime anlarına bağlı.
+  gece   : 03:07, gece sohbeti; cevap geldikçe sokaktaki pencereler yanar
+  liste  : haftanın listesi; tek mesajla üç iş birden çözülür
+  bakici : yabancının beş yıldızı mı, komşunun sözü mü
+  tulum  : bir tulum evden eve geçer
+  kahve  : tek fincandan dokuz fincana
+  soz    : yalnızca yazı; "Annelik tek kişilik bir iş değil."
+Kullanım: python3 film/reels2.py [ad...] [--kare t1,t2] [--ses]"""
+import sys, os, json, subprocess, time, multiprocessing as mp
+import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ortak as O
+sys.path.insert(0, f"{O.KOK}/ses")
+import zaman as Z
+
+FPS = 60
+VO0 = 0.40                    # seslendirmenin ilk sesi
+KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
+SECIM = {"gece": 2, "liste": 1, "bakici": 2, "tulum": 2, "kahve": 2, "soz": 1}
+IMZA = f"{O.KOK}/ses/vo_r2/imza_1.mp3"
+KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
+
+
+def plan(ad):
+    d = json.load(open(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.json"))
+    w = [VO0 + k[1] for k in d["kelimeler"]]
+    g0 = round((VO0 + d["sure"] + 0.45) * FPS) / FPS
+    return dict(ad=ad, w=w, gecis=(g0, g0 + 0.30), sure=g0 + (Z.SURE - KAPANIS_TF) + 0.30)
+
+
+# ------------------------------------------------------------------ küçük yardımcılar
+def gir(t, t0, d=0.32): return O.cik(O.ara(t, t0, t0 + d))
+def zip_(t, t0, d=0.46):
+    x = O.ara(t, t0, t0 + d); return O.geri(x) if x < 1 else 1.0
+def cik(t, t0, d=0.2): return 1.0 if t0 is None else 1 - O.yumusak(O.ara(t, t0 - 0.16, t0 - 0.16 + d))
+
+
+def yazG(tv, metin, x, y, t, t0, ad="serif", boyut=90, renk=O.METIN, hiza="sol", agirlik=700, son=None, kay=28):
+    a = gir(t, t0) * cik(t, son)
+    if a > 0.004:
+        O.yaz(tv, metin, x, y + kay * (1 - zip_(t, t0)), ad, boyut, tuple(renk), agirlik, alfa=a, hiza=hiza)
+    return a
+
+
+def kart(tv, x0, y0, x1, y1, r=40, renk=O.BEYAZ, a=1.0, g=0.15):
+    if a < 0.01: return
+    O.golge(tv, x0, y0, x1, y1, r, bulanik=26, alfa=g * a, dy=12)
+    O.kutu(tv, x0, y0, x1, y1, r, renk, a)
+
+
+def balon(tv, satirlar, x, y, a, sag=False, renk=O.BEYAZ, ad=None, tip=None, boyut=42):
+    """Mesaj balonu. sag: x sağ kenar; değilse x sol kenar (avatar varsa balon 104 px içeride). Dönüş: yükseklik."""
+    en = max(O.yazi_olcu(s, "nunito", boyut, 600)[0] for s in satirlar)
+    h = 46 + len(satirlar) * (boyut + 14) + (40 if ad else 0); w = en + 72
+    if a < 0.01: return h
+    x0 = x - w if sag else x + (104 if tip else 0)
+    kart(tv, x0, y, x0 + w, y + h, 38, renk, a, 0.13)
+    if tip: O.yapistir(tv, O.avatar(88, tip), x + 44, y + h - 44, a)
+    yy = y + 24
+    if ad: O.yaz(tv, ad, x0 + 36, yy + 28, "nunito", 30, MINT_K, 800, a); yy += 40
+    for i, s in enumerate(satirlar): O.yaz(tv, s, x0 + 36, yy + boyut - 4 + i * (boyut + 14), "nunito", boyut, O.METIN, 600, a)
+    return h
+
+
+def ev(tv, cx, gy, w, h, govde, cati, a=1.0, pencere=None, kapi=None, cati_h=None):
+    """Sade ev: gövde, üçgen çatı, kapı, pencere. pencere: (renk, alfa, ışıma)."""
+    ch = cati_h or w * 0.42
+    O.kutu(tv, cx - w / 2, gy - h, cx + w / 2, gy, 10, govde, a)
+    O.cokgen(tv, np.array([(cx - w / 2 - w * 0.08, gy - h + 8), (cx, gy - h - ch), (cx + w / 2 + w * 0.08, gy - h + 8)], np.float32), cati, a)
+    if kapi is not None: O.kutu(tv, cx - w * 0.36, gy - h * 0.52, cx - w * 0.10, gy, 8, kapi, a)
+    if pencere is not None:
+        renk, pa, isima = pencere; x0, y0, x1, y1 = cx + w * 0.06, gy - h * 0.70, cx + w * 0.36, gy - h * 0.34
+        if isima > 0.01: O.cokgen(tv, np.array([(x0 - 26, y0 - 26), (x1 + 26, y0 - 26), (x1 + 26, y1 + 26), (x0 - 26, y1 + 26)], np.float32), (255, 205, 110), 0.55 * isima * a, bulanik=22)
+        O.kutu(tv, x0, y0, x1, y1, 6, renk, pa * a)
+
+
+def yildiz(cx, cy, r):
+    a = np.linspace(-np.pi / 2, 1.5 * np.pi, 10, endpoint=False); rr = np.where(np.arange(10) % 2 == 0, r, r * 0.46)
+    return np.stack([cx + rr * np.cos(a), cy + rr * np.sin(a)], 1)
+
+
+def alt_cizgi(tv, x0, x1, y, u, kal=10):
+    if u > 0.01:
+        n = 24; xs = np.linspace(x0, x0 + (x1 - x0) * u, n); P = np.stack([xs, y + 5 * np.sin(np.linspace(0, np.pi, n) * 1.0)], 1)
+        O.cizgi(tv, P, kal, 1.0, PEMBE, 0.6)
+
+
+def ortali(tv, parcalar, cx, y, t, t0, ad="serif", boyut=90, son=None):
+    """Aynı satırda farklı renkli parçalar: [(metin, renk), ...], bütünü ortalı."""
+    ws = [O.yazi_olcu(m, ad, boyut, 700)[0] for m, _ in parcalar]; x = cx - sum(ws) / 2; kons = []
+    for (m, r), w in zip(parcalar, ws):
+        yazG(tv, m, x, y, t, t0, ad, boyut, r, son=son); kons.append((x, x + w)); x += w
+    return kons
+
+
+# ------------------------------------------------------------------ 1. gece
+_GECE = {}
+def _gece_zemin(K):
+    if "z" not in _GECE:
+        y = np.linspace(0, 1, K.H, dtype=np.float32)[:, None, None]
+        z = np.array([30, 27, 50], np.float32) * (1 - y) + np.array([70, 50, 74], np.float32) * y
+        _GECE["z"] = np.broadcast_to(z, (K.H, K.W, 3)).astype(np.uint8).copy()
+        r = np.random.default_rng(3); _GECE["y"] = [(r.uniform(40, 1040), r.uniform(120, 1380), r.uniform(1.6, 3.4), r.uniform(0, 6.28)) for _ in range(34)]
+    return _GECE["z"].copy()
+
+GECE_EV = [(110, 190, 170, 0), (300, 170, 215, 1), (490, 200, 180, 2), (680, 180, 225, 3), (860, 190, 190, 4), (1030, 170, 170, 5)]   # cx, w, h, sıra
+GECE_CEVAP = [("Elif", "Ben! Kızım da ayakta.", "a"), ("Zeynep", "Buradayım, çay demledim.", "b"), ("Merve", "Biz de. Geçecek, az kaldı.", "d")]
+
+def s_gece(t, w, K):
+    tv = _gece_zemin(K); AY = (248, 240, 226)
+    for x, y, r, f in _GECE["y"]: O.daire(tv, x, y, r, AY, 0.28 + 0.24 * np.sin(t * 1.7 + f))
+    O.daire(tv, 850, 310, 62, AY, 0.95); O.daire(tv, 878, 292, 54, (34, 30, 54), 1.0)
+    O.yaz(tv, "Salı gecesi", 540, 330, "nunito", 40, AY, 600, 0.55 * gir(t, 0.0, 0.3) + 0.0, "orta")
+    O.yaz(tv, "03:07", 540, 590, "serif", 260, AY, alfa=1.0, hiza="orta")
+    s1 = w[17] - 0.12
+    yazG(tv, "Bebek uyumuyor…", 540, 690, t, w[3], "nunito", 50, AY, "orta", 600, son=s1)
+    yazG(tv, "ben de.", 540, 760, t, w[5], "nunito", 50, (255, 190, 200), "orta", 700, son=s1)
+    yazG(tv, "Meğer sokağın yarısı", 540, 690, t, w[17], "serif", 66, AY, "orta")
+    yazG(tv, "ayaktaymış.", 540, 772, t, w[19], "serif", 66, (255, 190, 200), "orta")
+    # benim mesajım: harf harf yazılır
+    soru = "Uyanık olan var mı?"; n = int(round(len(soru) * O.ara(t, w[9] - 0.05, w[12] + 0.25)))
+    a = gir(t, w[7]); 
+    if a > 0.01: balon(tv, [soru[:n] if n else "…"], 1000, 850 + 30 * (1 - zip_(t, w[7])), a, sag=True, renk=PEMBE, boyut=46)
+    yanan = {2: 0.0}
+    for i, (ad, m, tip) in enumerate(GECE_CEVAP):
+        t0 = w[13] + 0.30 * i; a = gir(t, t0)
+        if a > 0.01: balon(tv, [m], 80, 985 + 146 * i + 34 * (1 - zip_(t, t0)), a, ad=ad, tip=tip)
+        yanan[[0, 4, 1][i]] = t0 + 0.05
+    yanan[5] = w[18]; 
+    for cx, ew, eh, n in GECE_EV:
+        isik = gir(t, yanan[n], 0.25) if n in yanan else 0.0
+        if n == 2: isik = 1.0
+        isik *= 0.86 + 0.14 * np.sin(t * 5.3 + n)
+        pr = tuple(int(v) for v in O.kar(np.array([52, 44, 66.0]), np.array([255, 216, 130.0]), min(1, isik * 1.2)))
+        ev(tv, cx, 1760, ew, eh, (86, 68, 96), (112, 88, 120), 1.0, (pr, 1.0, isik), kapi=(64, 50, 76))
+    O.kutu(tv, -10, 1758, K.W + 10, K.H + 10, 2, (46, 38, 60), 1.0)
+    return tv
+
+
+# ------------------------------------------------------------------ 2. liste
+LISTE = [("Bakıcı · cumartesi akşamı", "Elif önerdi · 2 sokak ötede", "a"), ("Ev temizliği", "Zeynep'in güvendiği biri", "b"), ("Doğum günü pastası", "Selin yapıyor, komşu fiyatına", "e")]
+
+def s_liste(t, w, K):
+    tv = O.zemin(t, K); y0 = 300 + 60 * (1 - O.cik(O.ara(t, -0.2, 0.35)))
+    kart(tv, 100, y0, 980, y0 + 800, 44)
+    O.yaz(tv, "Bu hafta", 164, y0 + 136, "serif", 96, O.METIN)
+    O.yaz(tv, "3 iş", 916, y0 + 130, "nunito", 40, GRI, 700, 1.0, "sag")
+    O.kutu(tv, 164, y0 + 176, 916, y0 + 180, 2, O.CIZGI_GRI)
+    tC = w[22] + 0.45
+    for i, (m, alt, tip) in enumerate(LISTE):
+        ti = [w[2], w[4], w[8]][i]; a = gir(t, ti); y = y0 + 300 + 186 * i
+        if a < 0.01: continue
+        tc = tC + 0.32 * i; c = zip_(t, tc, 0.4) if t >= tc else 0.0
+        O.daire(tv, 204, y - 18, 30, O.CIZGI_GRI, a, kalinlik=5)
+        if c > 0:
+            O.daire(tv, 204, y - 18, 32 * c, MINT, 1.0)
+            O.cizgi_ince(tv, [(190, y - 17), (200, y - 6), (220, y - 30)], O.BEYAZ, 7, min(1, c))
+        O.yaz(tv, m, 262 + 24 * (1 - zip_(t, ti)), y, "nunito", 50, O.METIN, 700, a)
+        if c > 0:
+            O.yaz(tv, alt, 262, y + 56, "nunito", 34, MINT_K, 700, gir(t, tc + 0.08))
+            O.yapistir(tv, O.avatar(84, tip), 900, y + 10, min(1, c), olcek=c)
+    yazG(tv, "Eskiden: 3 iş için 3 gün arardım.", 540, 1220, t, w[11], "nunito", 46, GRI, "orta", 600, son=w[17] - 0.1)
+    a = gir(t, w[19])
+    if a > 0.01: balon(tv, ["Bakıcı, temizlik, pasta…", "Bildiğiniz var mı?"], 980, 1150 + 34 * (1 - zip_(t, w[19])), a, sag=True, renk=PEMBE, boyut=44)
+    k = ortali(tv, [("Akşama liste ", O.METIN), ("bitti.", KOYU)], 540, 1470, t, w[24], boyut=92)
+    alt_cizgi(tv, k[1][0], k[1][1], 1496, O.cik(O.ara(t, w[25], w[25] + 0.45)))
+    return tv
+
+
+# ------------------------------------------------------------------ 3. bakıcı: komşunun sözü
+ARAMA = ["kullanıcı_4821", "anonim_anne", "m***e k."]
+
+def s_bakici(t, w, K):
+    tv = O.zemin(t, K); cx = 540
+    H = [(0.0, w[3] - 0.1, [("Bakıcıyı internetten", O.METIN, 0.0), ("bulmadım.", KOYU, w[2])]),
+         (w[3], w[14] - 0.1, [("İki sokak öteden", O.METIN, w[3]), ("buldum.", MINT_K, w[6])]),
+         (w[14], w[22] - 0.1, [("Yabancının beş yıldızı mı,", GRI, w[14]), ("komşunun sözü mü?", O.METIN, w[19])]),
+         (w[22], None, [("Ben komşuma", O.METIN, w[22]), ("güvenirim.", KOYU, w[24])])]
+    for bas, son, sat in H:
+        for i, (m, r, t0) in enumerate(sat):
+            if t0 == 0.0: O.yaz(tv, m, cx, 380, "serif", 84, r, alfa=cik(t, son), hiza="orta")
+            else: yazG(tv, m, cx, 380 + 104 * i, t, t0, "serif", 84, r, "orta", son=son)
+    gw = O.yazi_olcu("güvenirim.", "serif", 84)[0]
+    alt_cizgi(tv, cx - gw / 2, cx + gw / 2, 512, O.cik(O.ara(t, w[24] + 0.2, w[24] + 0.65)))
+    # arama kartı: yabancılar
+    a = cik(t, w[2] + 0.30, 0.35)
+    if a > 0.01:
+        dx = 16 * np.sin((t - w[2]) * 34) * np.exp(-(t - w[2]) * 7) if t > w[2] else 0.0; dy = 70 * (1 - a)
+        x0, y0 = 130 + dx, 610 + dy
+        kart(tv, x0, y0, x0 + 820, y0 + 600, 40, O.BEYAZ, a)
+        O.kutu(tv, x0 + 40, y0 + 40, x0 + 780, y0 + 124, 42, (244, 238, 232), a)
+        O.daire(tv, x0 + 92, y0 + 80, 15, GRI, a, kalinlik=5); O.cizgi_ince(tv, [(x0 + 103, y0 + 91), (x0 + 114, y0 + 102)], GRI, 5, a)
+        O.yaz(tv, "bakıcı", x0 + 134, y0 + 96, "nunito", 42, O.METIN, 600, a)
+        for i, ad in enumerate(ARAMA):
+            y = y0 + 220 + 136 * i
+            O.daire(tv, x0 + 92, y, 40, (226, 220, 214), a)
+            O.yaz(tv, ad, x0 + 156, y - 6, "nunito", 40, GRI, 700, a)
+            for s in range(5): O.cokgen(tv, yildiz(x0 + 170 + 40 * s, y + 34, 16), (226, 196, 130), a)
+            if i < 2: O.kutu(tv, x0 + 40, y + 66, x0 + 780, y + 68, 1, O.CIZGI_GRI, a)
+    # harita şeridi: iki sokak
+    a = gir(t, w[3])
+    if a > 0.01:
+        y0 = 600 + 40 * (1 - zip_(t, w[3]))
+        kart(tv, 90, y0, 990, y0 + 300, 40, (229, 243, 236), a)
+        for yy in (y0 + 96, y0 + 204): O.kutu(tv, 90, yy, 990, yy + 22, 2, O.BEYAZ, 0.9 * a)
+        for xx in (300, 540, 780): O.kutu(tv, xx, y0, xx + 22, y0 + 300, 2, O.BEYAZ, 0.9 * a)
+        for bx, by, r in [(160, 30, MINT), (420, 138, (253, 241, 216)), (640, 30, (253, 227, 216)), (880, 240, MINT), (410, 240, (238, 232, 250)), (150, 240, (253, 241, 216))]:
+            O.kutu(tv, bx, y0 + by, bx + 90, y0 + by + 46, 10, r, 0.55 * a)
+        P = np.array([(230, y0 + 216), (311, y0 + 216), (311, y0 + 108), (551, y0 + 108), (791, y0 + 108), (850, y0 + 108)], np.float32)
+        u = O.yumusak(O.ara(t, w[3] + 0.25, w[6]))
+        if u > 0.01: O.cizgi(tv, O.yol_parca(P, 0, u), 10, a, PEMBE, 0.7)
+        O.pin(tv, 230, y0 + 216, 96 * zip_(t, w[3] + 0.1), PEMBE, a, delik=O.BEYAZ)
+        p = zip_(t, w[6] - 0.1)
+        if t > w[6] - 0.1: O.pin(tv, 850, y0 + 108, 96 * p, MINT, a, delik=O.BEYAZ)
+        c = gir(t, w[4])
+        if c > 0.01:
+            kart(tv, 440, y0 + 26, 660, y0 + 90, 32, O.BEYAZ, c * a, 0.12); O.yaz(tv, "2 sokak", 550, y0 + 72, "nunito", 36, O.METIN, 800, c * a, "orta")
+    # öneri kartı: komşunun sözü
+    a = gir(t, w[7])
+    if a > 0.01:
+        y0 = 960 + 46 * (1 - zip_(t, w[7])); vur = np.exp(-max(0, t - w[19]) * 2.2) if t > w[19] else 0.0
+        kart(tv, 90, y0, 990, y0 + 450, 44, O.BEYAZ, a)
+        if t > w[19]: O.cizgi_ince(tv, O._yd_noktalar(90, y0, 990, y0 + 450, 44), PEMBE, 6, a * (0.45 + 0.55 * vur), kapali=True)
+        O.yapistir(tv, O.avatar(124, "a"), 196, y0 + 110, a)
+        O.yaz(tv, "Elif", 286, y0 + 100, "nunito", 52, O.METIN, 800, a)
+        O.kutu(tv, 284, y0 + 118, 584, y0 + 168, 25, O.NIL_ACIK, a); O.yaz(tv, "Doğrulanmış anne", 434, y0 + 154, "nunito", 30, MINT_K, 800, a, "orta")
+        yazG(tv, "“Kızıma iki yıldır", 150, y0 + 270, t, w[9], "serif", 66)
+        yazG(tv, "o bakıyor.”", 150, y0 + 348, t, w[11], "serif", 66)
+        yazG(tv, "Önerdiği bakıcı · 2 sokak ötede", 150, y0 + 412, t, w[13], "nunito", 34, GRI, agirlik=700)
+    return tv
+
+
+# ------------------------------------------------------------------ 4. tulum
+_TUL = {}
+def _tulum(n=420):
+    if n not in _TUL:
+        S = 3; u = n * S / 100; k = np.zeros((n * S, n * S, 4), np.uint8)
+        P = np.array([(40, 12), (50, 18), (60, 12), (72, 14), (94, 30), (86, 44), (70, 36), (70, 62), (78, 92), (58, 96), (52, 72), (48, 72), (42, 96), (22, 92), (30, 62), (30, 36), (14, 44), (6, 30), (28, 14)], np.float32) * u
+        O.cokgen(k, P, (252, 245, 236)); mk = k[..., 3].astype(np.float32) / 255
+        for y in range(20, 100, 12): O.kutu(k, 0, y * u, 100 * u, (y + 5.4) * u, 1, MINT)
+        O.cizgi_ince(k, [(40 * u, 12 * u), (50 * u, 18 * u), (60 * u, 12 * u)], PEMBE, 2.6 * u)
+        for x in (46, 50, 54): O.daire(k, x * u, 74 * u, 1.3 * u, PEMBE)
+        k = (k.astype(np.float32) * mk[..., None]).astype(np.uint8)
+        _TUL[n] = (cv2.resize(k, (n, n), interpolation=cv2.INTER_AREA), P / u)
+    return _TUL[n]
+
+TUL_EV = [(230, 230, 210, (253, 227, 216), O.YAVRUAGZI, "Defne"), (540, 250, 240, (223, 244, 235), O.NIL, "Can"), (850, 230, 200, (253, 241, 216), O.BAL, "Biz"), (1190, 240, 230, (238, 232, 250), O.LAVANTA, "Sıradaki bebek")]
+
+def s_tulum(t, w, K):
+    tv = O.zemin(t, K); GY = 1270
+    O.yaz(tv, "1 tulum,", 540, 400, "serif", 120, O.METIN, hiza="orta")
+    yazG(tv, "3 bebek.", 540, 530, t, w[2], "serif", 120, KOYU, "orta")
+    ox = 300 * O.yumusak(O.ara(t, w[13], w[18] + 0.2))
+    O.kutu(tv, -10, GY, K.W + 10, GY + 6, 2, (226, 212, 198))
+    ust = lambda i: (TUL_EV[i][0], GY - TUL_EV[i][2] - TUL_EV[i][1] * 0.42 - 96)     # tulumun evin üstündeki yeri
+    D = [w[5] - 0.05, w[8], w[10]]                                                   # iniş anları başlangıcı
+    for i, (cx, ew, eh, gv, ct, ad) in enumerate(TUL_EV):
+        x = cx - ox
+        ev(tv, x, GY, ew, eh, gv, ct, 1.0, ((255, 250, 240), 1.0, 0.0), kapi=tuple(int(v * 0.86) for v in ct))
+        ti = D[i] + 0.45 if i < 3 else w[17]
+        a = gir(t, ti)
+        if a > 0.01:
+            en = O.yazi_olcu(ad, "nunito", 38, 800)[0] + 56; yy = GY + 40 + 20 * (1 - zip_(t, ti))
+            kart(tv, x - en / 2, yy, x + en / 2, yy + 68, 34, PEMBE if i == 2 else O.BEYAZ, a, 0.12)
+            O.yaz(tv, ad, x, yy + 48, "nunito", 38, O.METIN, 800, a, "orta")
+    # çizginin yolu: evden eve kemerler
+    yol = []
+    for i in range(3):
+        a, b = np.array(ust(i), np.float32), np.array(ust(i + 1), np.float32)
+        yol.append(O.bezier(a, a + (60, -170), b + (-60, -170), b, 30))
+    u = [O.yumusak(O.ara(t, D[1], D[1] + 0.5)), O.yumusak(O.ara(t, D[2], D[2] + 0.5)), O.yumusak(O.ara(t, w[15], w[18] + 0.2))]
+    for i in range(3):
+        if u[i] > 0.01: O.cizgi(tv, O.yol_parca(yol[i], 0, u[i]) - (ox, 0), 9, 1.0 if i < 2 else 0.9, PEMBE, 0.6)
+    if u[2] > 0.98: O.pin(tv, ust(3)[0] - ox, ust(3)[1] + 30, 84 * zip_(t, w[18] + 0.15), MINT, delik=O.KREM)
+    # tulum: ortada büyük başlar, evlere iner
+    hare, P = _tulum()
+    p0 = np.array([540, 790.0]); s0 = 0.74
+    a0 = O.yumusak(O.ara(t, D[0], D[0] + 0.5))
+    pos = p0 + (np.array(ust(0)) - p0) * a0 + (0, -80 * np.sin(np.pi * a0)); s = s0 + (0.40 - s0) * a0
+    for i in (0, 1):
+        if u[i] > 0: pos = O.yol_nokta(yol[i], u[i]); s = 0.40 + 0.06 * np.sin(np.pi * u[i])
+    pos = np.array(pos, np.float32) - (ox, 0)
+    aci = 5 * np.sin(t * 2.1) + (10 * np.sin(np.pi * 2 * u[0]) if 0 < u[0] < 1 else 0) + (10 * np.sin(np.pi * 2 * u[1]) if 0 < u[1] < 1 else 0)
+    G = (P - 50) * 4.2 * s + pos + (10, 16)
+    O.cokgen(tv, G, (110, 70, 45), 0.20, bulanik=12)
+    O.yapistir(tv, hare, pos[0], pos[1], 1.0, olcek=s, aci=aci)
+    yazG(tv, "Bizim mahallede hiçbir şey", 540, 1500, t, w[19], "serif", 72, O.METIN, "orta")
+    yazG(tv, "dolapta beklemiyor.", 540, 1590, t, w[23], "serif", 72, KOYU, "orta")
+    return tv
+
+
+# ------------------------------------------------------------------ 5. kahve
+TABAK = [O.YAVRUAGZI_ACIK, O.NIL_ACIK, (253, 241, 216), (238, 232, 250), (253, 227, 216), O.NIL_ACIK, O.YAVRUAGZI_ACIK, (253, 241, 216), (226, 238, 247)]
+
+def fincan(tv, cx, cy, r, tabak, aci, a=1.0, sicak=1.0):
+    O.daire(tv, cx + r * 0.10, cy + r * 0.14, r * 1.02, (110, 70, 45), 0.16 * a)
+    O.daire(tv, cx, cy, r, tabak, a); O.daire(tv, cx, cy, r * 0.80, O.BEYAZ, 0.55 * a, kalinlik=max(2, r * 0.03))
+    c, s = np.cos(aci), np.sin(aci)
+    O.cizgi_ince(tv, [(cx + c * r * 0.50, cy + s * r * 0.50), (cx + c * r * 0.86, cy + s * r * 0.86)], O.BEYAZ, r * 0.20, a)
+    O.daire(tv, cx + r * 0.04, cy + r * 0.06, r * 0.62, (150, 120, 100), 0.25 * a)
+    O.daire(tv, cx, cy, r * 0.60, O.BEYAZ, a)
+    O.daire(tv, cx, cy, r * 0.50, (124, 82, 56), a)
+    O.daire(tv, cx - r * 0.06, cy - r * 0.07, r * 0.40, (146, 100, 70), 0.55 * a)
+    P = [(cx + r * 0.36 * np.cos(q), cy + r * 0.36 * np.sin(q)) for q in np.linspace(-2.6, -1.5, 12)]
+    O.cizgi_ince(tv, P, (232, 206, 180), max(2, r * 0.045), 0.7 * a)
+
+def buhar(tv, cx, cy, r, t, a):
+    for k in range(3):
+        f = (t * 0.45 + k / 3) % 1.0; n = 16; yy = np.linspace(0, -r * 1.5, n)
+        x = cx + (k - 1) * r * 0.30 + r * 0.14 * np.sin(yy / (r * 0.28) + t * 2.2 + k * 2); y = cy - r * 0.15 + yy - r * 0.5 * f
+        O.cizgi_ince(tv, np.stack([x, y], 1), O.BEYAZ, max(3, r * 0.06), a * 0.62 * np.sin(np.pi * f))
+
+def s_kahve(t, w, K):
+    tv = O.zemin(t, K); cx, cy = 540, 1090; s1, s2, s3 = w[8] - 0.12, w[13] - 0.12, w[17] - 0.12
+    O.yaz(tv, "Doğumdan sonra", cx, 520, "serif", 104, O.METIN, alfa=cik(t, s1), hiza="orta")
+    yazG(tv, "en çok neyi", cx, 650, t, w[2], "serif", 104, O.METIN, "orta", son=s1)
+    yazG(tv, "özledim?", cx, 780, t, w[5], "serif", 104, KOYU, "orta", son=s1)
+    yazG(tv, "Biriyle oturup", cx, 420, t, w[8], "serif", 92, O.METIN, "orta", son=s2)
+    yazG(tv, "sıcak kahve içmeyi.", cx, 530, t, w[10], "serif", 92, KOYU, "orta", son=s2)
+    yazG(tv, "Cumartesi parkta", cx, 420, t, w[13], "serif", 92, O.METIN, "orta", son=s3)
+    yazG(tv, "dokuz anneydik.", cx, 530, t, w[15], "serif", 92, MINT_K, "orta", son=s3)
+    yazG(tv, "Kahve yine soğudu…", cx, 420, t, w[17], "serif", 92, O.METIN, "orta")
+    yazG(tv, "ama bu sefer gülmekten.", cx, 530, t, w[20], "serif", 86, KOYU, "orta")
+    b = gir(t, w[13] - 0.1, 0.5)
+    if b > 0.01:                                           # piknik örtüsü
+        h = 410 * (0.94 + 0.06 * zip_(t, w[13] - 0.1))
+        kart(tv, cx - h, cy - h, cx + h, cy + h, 46, (255, 240, 240), b, 0.18)
+        for k in range(-3, 4, 2):
+            O.kutu(tv, cx + k * h / 4 - h / 8, cy - h, cx + k * h / 4 + h / 8, cy + h, 2, PEMBE, 0.20 * b)
+            O.kutu(tv, cx - h, cy + k * h / 4 - h / 8, cx + h, cy + k * h / 4 + h / 8, 2, PEMBE, 0.20 * b)
+    a = gir(t, w[8])
+    if a > 0.01:
+        kuc = O.yumusak(O.ara(t, w[13], w[13] + 0.5)); r = (200 - 92 * kuc) * zip_(t, w[8], 0.5)
+        gul = np.sin((t - w[20]) * 15) * np.exp(-(t - w[20]) * 1.6) if t > w[20] else 0.0
+        for i in range(8):
+            ti = w[14] + 0.13 * i; p = zip_(t, ti, 0.42) if t >= ti else 0.0
+            if p <= 0.12: continue
+            q = -np.pi / 2 + 2 * np.pi * (i + 0.5) / 8; g = np.sin((t - w[20]) * 15 + i * 1.3) * np.exp(-(t - w[20]) * 1.6) if t > w[20] else 0.0
+            fincan(tv, cx + 292 * np.cos(q), cy + 292 * np.sin(q) - 14 * abs(g), 86 * p, TABAK[i + 1], q + 2.2 + 0.25 * g)
+        fincan(tv, cx, cy - 16 * abs(gul), r, TABAK[0], 0.6 + 0.2 * gul, a)
+        sic = cik(t, w[17], 0.9)
+        if sic > 0.01 and r > 20: buhar(tv, cx, cy, r, t, a * sic)
+    c = gir(t, w[13] + 0.2)
+    if c > 0.01:
+        kart(tv, 250, 1570, 830, 1650, 40, O.BEYAZ, c, 0.12); O.yaz(tv, "CMT 10.30 · Mahalle parkı", 540, 1624, "nunito", 38, O.METIN, 800, c, "orta")
+    return tv
+
+
+# ------------------------------------------------------------------ 6. söz
+SOZ = [("Soracak biri,", "a"), ("emanet edecek biri,", "b"), ("kahve içecek biri", "e")]
+
+def s_soz(t, w, K):
+    tv = O.zemin(t, K); s1, s2 = w[8] - 0.12, w[17] - 0.12; x = 110
+    O.yaz(tv, "Annelik", x, 620, "serif", 170, O.METIN, alfa=cik(t, s1))
+    yazG(tv, "tek kişilik", x, 800, t, w[1], "serif", 150, O.METIN, son=s1)
+    yazG(tv, "bir iş", x, 970, t, w[3], "serif", 150, O.METIN, son=s1)
+    dx = O.yazi_olcu("bir iş ", "serif", 150)[0]; dw = O.yazi_olcu("değil.", "serif", 150)[0]
+    yazG(tv, "değil.", x + dx, 970, t, w[5], "serif", 150, KOYU, son=s1)
+    if t < s1 + 0.3: alt_cizgi(tv, x + dx, x + dx + dw, 1004, O.cik(O.ara(t, w[5] + 0.15, w[5] + 0.55)) * cik(t, s1), 12)
+    yazG(tv, "Hiç olmadı.", x, 1130, t, w[6], "serif", 88, GRI, son=s1)
+    for i, (m, tip) in enumerate(SOZ):
+        ti = [w[8], w[10], w[13]][i]; y = 640 + 200 * i; a = gir(t, ti) * cik(t, s2)
+        if a < 0.01: continue
+        O.yapistir(tv, O.avatar(100, tip), x + 50, y - 28, a, olcek=zip_(t, ti))
+        yazG(tv, m, x + 128, y, t, ti, "serif", 80, O.METIN, son=s2)
+    yazG(tv, "lazım.", x, 1330, t, w[16], "serif", 170, KOYU, son=s2)
+    # mahalle: küçük evler sırası
+    renk = [((253, 227, 216), O.YAVRUAGZI), ((223, 244, 235), O.NIL), ((253, 241, 216), O.BAL), ((238, 232, 250), O.LAVANTA), ((253, 227, 216), O.NIL)]
+    for i in range(5):
+        ti = w[17] + 0.11 * i; p = zip_(t, ti, 0.42) if t >= ti else 0.0
+        if p > 0: ev(tv, 220 + 160 * i, 900, 120 * p, (110 + 22 * (i % 2)) * p, renk[i][0], renk[i][1], min(1, p * 2), ((255, 250, 240), 1.0, 0.0))
+    if t > w[17]: alt_cizgi(tv, 130, 950, 912, O.cik(O.ara(t, w[17], w[19])), 9)
+    yazG(tv, "Bizim mahallemiz vardı.", 540, 1090, t, w[17], "serif", 88, O.METIN, "orta")
+    k = ortali(tv, [("Onun ", O.METIN), ("Annea'sı", MINT_K), (" var.", O.METIN)], 540, 1260, t, w[20], boyut=112)
+    alt_cizgi(tv, k[1][0], k[1][1], 1290, O.cik(O.ara(t, w[21] + 0.1, w[21] + 0.5)), 11)
+    return tv
+
+
+SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz}
+# ses efektleri: (an, tür, pan). tür: pop, tik, dok, pin, can, sus
+EFEKT = {
+    "gece": lambda w: [(0.05, "can", 0)] + [(w[9] + 0.07 * i, "tik", 0.3) for i in range(12)] + [(w[13] + 0.30 * i, "pop", -0.3) for i in range(3)] + [(w[18], "can", 0.2)],
+    "liste": lambda w: [(w[2], "tik", -0.2), (w[4], "tik", -0.2), (w[8], "tik", -0.2), (w[19], "sus", 0.2), (w[19] + 0.1, "pop", 0.3)] + [(w[22] + 0.45 + 0.32 * i, "dok", -0.2) for i in range(3)] + [(w[25], "can", 0)],
+    "bakici": lambda w: [(w[2], "sus", 0), (w[3] + 0.1, "pin", -0.3), (w[6] - 0.1, "pin", 0.3), (w[7], "pop", 0), (w[19], "can", 0), (w[24] + 0.2, "sus", 0)],
+    "tulum": lambda w: [(w[5] - 0.05, "sus", -0.3), (w[5] + 0.4, "pop", -0.3), (w[8], "sus", 0), (w[8] + 0.45, "pop", 0), (w[10], "sus", 0.3), (w[10] + 0.45, "pop", 0.3), (w[18] + 0.15, "pin", 0.4)],
+    "kahve": lambda w: [(w[8], "pop", 0), (w[13] - 0.1, "sus", 0)] + [(w[14] + 0.13 * i, "tik", np.cos(i)) for i in range(8)] + [(w[20], "can", 0)],
+    "soz": lambda w: [(w[5], "dok", 0), (w[8], "pop", -0.2), (w[10], "pop", -0.2), (w[13], "pop", -0.2), (w[16], "dok", 0)] + [(w[17] + 0.11 * i, "tik", -0.5 + 0.25 * i) for i in range(5)] + [(w[21], "can", 0)],
+}
+
+
+# ------------------------------------------------------------------ kare
+_S = {}
+def _hazirla(ad):
+    cv2.setNumThreads(1)
+    import sahne_son as son, kur
+    _S.update(plan(ad), son=son, kur=kur)
+
+
+def kare(i):
+    t = i / FPS; K = O.DIKEY; g = _S["gecis"]; tv = None
+    if t < g[1]:
+        tv = SAHNE[_S["ad"]](t, _S["w"], K)
+        s = 1 + 0.030 * O.yumusak(O.ara(t, 0, g[1]))
+        tv = cv2.warpAffine(tv, cv2.getRotationMatrix2D((K.W / 2 + 14 * np.sin(t * 0.5), K.H * 0.5), 0.25 * np.sin(t * 0.7), s), (K.W, K.H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    if t >= g[0]:
+        b = _S["son"].ciz(min(KAPANIS_TF + (t - g[0]), Z.SURE - 0.02), K, O.zemin(t, K))
+        tv = b if tv is None else O.karistir(tv, b, O.yumusak(O.ara(t, *g)))
+    return O.gren(_S["kur"].son_isleme(tv), i)
+
+
+def _is(i): return kare(i).tobytes()
+
+
+# ------------------------------------------------------------------ ses
+def ses_kur(ad):
+    import soundfile as sf, pyloudnorm as pyln, sentez as SZ
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    P = plan(ad); g0 = P["gecis"][0]; SURE = P["sure"]
+    mz, sr = sf.read(f"{O.KOK}/cikti/ses/muzik.wav", dtype="float32"); fx, _ = sf.read(f"{O.KOK}/cikti/ses/efekt.wav", dtype="float32")
+    N = int(SURE * sr); t = np.arange(N) / sr
+    def kes(iz, t0):
+        i = int(t0 * sr); p = iz[max(i, 0):i + N]; return np.pad(p, ((0, N - len(p)), (0, 0)))
+    ww = np.clip((t - (g0 - 0.25)) / 0.35, 0, 1)[:, None]; son0 = KAPANIS_TF - g0
+    muzik = kes(mz, 0) * np.cos(ww * np.pi / 2) + np.roll(kes(mz, max(son0, 0)), int(max(-son0, 0) * sr), 0) * np.sin(ww * np.pi / 2)
+    efekt = np.zeros((N, 2)); 
+    son_fx = kes(fx, KAPANIS_TF)[: N - int(g0 * sr)]; efekt[int(g0 * sr):int(g0 * sr) + len(son_fx)] += son_fx
+    uret = {"pop": lambda: SZ.tik(900, 1.0) * 1.6, "tik": lambda: SZ.tik(2400, 0.7), "dok": SZ.dokunus, "pin": lambda: SZ.pin_sesi(0.7), "can": lambda: SZ.can(84, 0.30, 1.6), "sus": lambda: SZ.supurge(0.38, 500, 3200, 0.35)}
+    for an, tur, pan in EFEKT[ad](P["w"]): SZ.koy(efekt, np.asarray(uret[tur](), np.float64), an, 1.0, float(pan))
+    def oku(yol):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
+    olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
+    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.mp3"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.62)])
+    for x, an in parcalar:
+        x = x * 10 ** ((-16 - olcer.integrated_loudness(np.pad(x, (0, max(0, int(0.5 * sr) - len(x)))))) / 20)
+        i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x
+    zarf = uniform_filter1d(maximum_filter1d(np.abs(vo), int(0.30 * sr)), int(0.25 * sr))
+    kis = (1 - 0.74 * np.clip(zarf / 0.05, 0, 1))[:, None]
+    miks = np.stack([vo, vo], 1) + muzik * kis + efekt.astype(np.float32) * 0.55
+    f = int(0.3 * sr); miks[-f:] *= (np.linspace(1, 0, f) ** 1.5)[:, None]
+    for _ in range(3):
+        miks *= 10 ** ((-14 - olcer.integrated_loudness(miks)) / 20)
+        tepe = maximum_filter1d(np.abs(miks).max(1), int(0.006 * sr))
+        miks *= uniform_filter1d(np.minimum(1, 0.84 / np.maximum(tepe, 1e-9)), int(0.003 * sr))[:, None]
+    yol = f"{O.KOK}/cikti/reels/_{ad}.wav"; sf.write(yol, miks, sr, subtype="PCM_24")
+    return yol, round(olcer.integrated_loudness(miks), 1), round(20 * np.log10(np.abs(miks).max()), 1)
+
+
+def uret(ad, ses_yol):
+    P = plan(ad); klasor = f"{O.KOK}/cikti/reels"; son_ad = f"{klasor}/annea_reel2_{ad}.mp4"; gecici = f"{klasor}/_gecici_{ad}.mp4"; K = O.DIKEY; n = int(round(P["sure"] * FPS))
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{K.W}x{K.H}", "-r", str(FPS), "-i", "-", "-i", ses_yol,
+                           "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                           "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", gecici], stdin=subprocess.PIPE)
+    t0 = time.time(); kapak = int((P["gecis"][0] - 0.25) * FPS)
+    with mp.Pool(mp.cpu_count(), initializer=_hazirla, initargs=(ad,)) as h:
+        for i, veri in enumerate(h.imap(_is, range(n), chunksize=4)):
+            ff.stdin.write(veri)
+            if i == kapak: cv2.imwrite(f"{klasor}/annea_reel2_{ad}.jpg", cv2.cvtColor(np.frombuffer(veri, np.uint8).reshape(K.H, K.W, 3), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    ff.stdin.close(); ff.wait(); os.replace(gecici, son_ad); print(f"{son_ad}  {n} kare, {P['sure']:.2f} sn, render {time.time() - t0:.0f} sn", flush=True)
+
+
+if __name__ == "__main__":
+    adlar = [a for a in sys.argv[1:] if a in SAHNE] or list(SAHNE)
+    os.makedirs(f"{O.KOK}/cikti/reels", exist_ok=True)
+    if "--kare" in sys.argv:
+        ts = sys.argv[sys.argv.index("--kare") + 1]
+        for ad in adlar:
+            _hazirla(ad); P = plan(ad)
+            tl = np.linspace(0.05, P["gecis"][0] - 0.05, 8) if ts == "oto" else [float(x) for x in ts.split(",")]
+            ks = [cv2.resize(kare(int(t * FPS)), (405, 720), interpolation=cv2.INTER_AREA) for t in tl]
+            cv2.imwrite(f"/tmp/claude-0/s/699535789069/scratchpad/r2_{ad}.jpg", cv2.cvtColor(np.vstack([np.hstack(ks[:4]), np.hstack(ks[4:])]) if len(ks) == 8 else np.hstack(ks), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
+        sys.exit()
+    for ad in adlar:
+        ses_yol, lufs, tepe = ses_kur(ad); print(ad, "ses:", lufs, "LUFS", tepe, "dBFS", flush=True)
+        if "--ses" not in sys.argv: uret(ad, ses_yol)
