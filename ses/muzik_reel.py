@@ -1,0 +1,93 @@
+"""Reels müziği: özgün, sıcak, akılda kalan kısa bir melodi (Fa majör).
+Ukulele tınılı tıngırtı (tel modeli), marimba melodi, yumuşak bas, parmak şıklatma ve çalkalayıcı.
+Tempo, kapanış anı (g0) tam ölçü başına gelecek şekilde 104 BPM çevresinde ayarlanır."""
+import numpy as np
+from scipy.signal import lfilter, butter, fftconvolve
+
+SR = 48000
+def hz(m): return 440.0 * 2 ** ((m - 69) / 12)
+
+def tel(m, sure, rng, parlak=0.5, sr=SR):
+    """Karplus-Strong: çekilen naylon tel."""
+    n = int(sure * sr); N = int(round(sr / hz(m)))
+    x = np.zeros(n, np.float32); u = rng.uniform(-1, 1, N).astype(np.float32)
+    b, a = butter(1, 1800 + 5000 * parlak, fs=sr); x[:N] = lfilter(b, a, u)
+    g = 0.996 ** (hz(m) / 220) ; a2 = np.zeros(N + 2); a2[0] = 1; a2[N] = -0.5 * g; a2[N + 1] = -0.5 * g
+    y = lfilter([1.0], a2, x).astype(np.float32)
+    return y * np.minimum(1, np.arange(n) / (0.002 * sr))
+
+def marimba(m, sure, hiz=1.0, sr=SR):
+    n = int(sure * sr); t = np.arange(n) / sr; f = hz(m)
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t * 5.5) + 0.32 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t * 16) + 0.10 * np.sin(2 * np.pi * 9.2 * f * t) * np.exp(-t * 40)
+    y += 0.25 * np.sin(2 * np.pi * f * t + 0.6 * np.sin(2 * np.pi * 5 * t)) * np.exp(-t * 2.2)        # sıcak gövde
+    return (y * hiz * np.minimum(1, t / 0.003)).astype(np.float32)
+
+def bas(m, sure, sr=SR):
+    n = int(sure * sr); t = np.arange(n) / sr; f = hz(m)
+    return ((np.sin(2 * np.pi * f * t) + 0.25 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 2.6) * np.minimum(1, t / 0.012)).astype(np.float32)
+
+def siklat(rng, sr=SR):
+    n = int(0.12 * sr); t = np.arange(n) / sr; b, a = butter(2, [1400, 3600], btype="band", fs=sr)
+    return (lfilter(b, a, rng.normal(0, 1, n)) * np.exp(-t * 55)).astype(np.float32)
+
+def calkala(rng, sr=SR):
+    n = int(0.07 * sr); t = np.arange(n) / sr; b, a = butter(2, 5200, btype="high", fs=sr)
+    return (lfilter(b, a, rng.normal(0, 1, n)) * np.exp(-t * 60) * np.minimum(1, t / 0.006)).astype(np.float32)
+
+def tok(sr=SR):
+    n = int(0.22 * sr); t = np.arange(n) / sr
+    return (np.sin(2 * np.pi * (52 * t + 60 * (1 - np.exp(-t * 30)) / 30)) * np.exp(-t * 16)).astype(np.float32)
+
+# akor: (bas notası, ukulele dizilimi)
+AKOR = {"F": (41, [60, 65, 69, 72]), "C": (36, [60, 64, 67, 72]), "Dm": (38, [62, 65, 69, 74]), "Bb": (34, [58, 62, 65, 70])}
+DIZI = ["F", "C", "Dm", "Bb", "F", "C", "Bb", "C"]
+# melodi: ölçü başına (vuruş, nota, uzunluk)
+MEL = [[(0, 69, .5), (.5, 72, 1), (1.5, 69, .5), (2, 65, 1), (3, 67, 1)],
+       [(0, 67, .5), (.5, 72, 1), (1.5, 67, .5), (2, 64, 1), (3, 67, 1)],
+       [(0, 65, .5), (.5, 69, 1), (1.5, 65, .5), (2, 62, 1), (3, 65, 1)],
+       [(0, 74, 1), (1, 72, 1), (2, 69, .5), (2.5, 67, .5), (3, 65, 1)],
+       [(0, 69, .5), (.5, 72, 1), (1.5, 69, .5), (2, 65, 1), (3, 67, 1)],
+       [(0, 67, .5), (.5, 72, 1), (1.5, 76, .5), (2, 72, 1), (3, 67, 1)],
+       [(0, 74, 1), (1, 70, .5), (1.5, 74, .5), (2, 77, 1.5), (3.5, 74, .5)],
+       [(0, 72, 1), (1, 74, 1), (2, 76, 1), (3, 67, 1)]]
+GIRIS = [(0, 72, 1), (1, 74, 1), (2, 76, 1), (3, 72, .5), (3.5, 76, .5)]     # kapanışa bağlayan ölçü (Do akoru)
+VURUS = [(0, 1.0, 1), (1, 0.7, 1), (1.5, 0.5, -1), (2.5, 0.6, -1), (3, 0.75, 1), (3.5, 0.5, -1)]   # tıngırtı: (vuruş, güç, yön)
+
+def uret(sure, g0, sr=SR, tohum=7):
+    rng = np.random.default_rng(tohum)
+    olcu_n = max(2, int(round(g0 / (240 / 104)))); olcu = g0 / olcu_n; v = olcu / 4
+    N = int(sure * sr); L = np.zeros(N + sr * 4, np.float32); R = np.zeros_like(L)
+    def koy(x, t, kaz=1.0, pan=0.0):
+        i = int(max(t, 0) * sr); x = x[:len(L) - i]; q = (pan + 1) * np.pi / 4
+        L[i:i + len(x)] += x * kaz * np.cos(q); R[i:i + len(x)] += x * kaz * np.sin(q)
+    def tingirti(ak, t, guc, yon, uz=1.3):
+        notlar = AKOR[ak][1][::yon]
+        for k, m in enumerate(notlar): koy(tel(m, uz, rng, 0.35 + 0.4 * guc), t + 0.013 * k + rng.uniform(0, 0.004), 0.16 * guc * rng.uniform(0.85, 1.1), -0.35 + 0.1 * k)
+    for o in range(olcu_n):
+        t0 = o * olcu; son = o == olcu_n - 1
+        ak = "C" if son else DIZI[o % 8]; mel = GIRIS if son else MEL[o % 8]
+        for b, guc, yon in VURUS: tingirti(ak, t0 + b * v + rng.uniform(-0.005, 0.005), guc, yon)
+        koy(bas(AKOR[ak][0] + 12, 1.2), t0, 0.34); koy(bas(AKOR[ak][0] + 12, 0.7), t0 + 2.5 * v, 0.24)
+        for b, m, uz in mel:
+            koy(marimba(m, 1.4, rng.uniform(0.85, 1.0)), t0 + b * v + rng.uniform(-0.006, 0.006), 0.30, 0.25)
+            koy(marimba(m + 12, 0.8, 0.5), t0 + b * v, 0.07, 0.4)
+        if o >= 1:
+            for b in (1, 3): koy(siklat(rng), t0 + b * v + rng.uniform(-0.004, 0.004), 0.42, 0.15)
+            for b in (0, 2): koy(tok(), t0 + b * v, 0.30)
+        for b in np.arange(0, 4, 0.5): koy(calkala(rng), t0 + b * v + rng.uniform(-0.004, 0.004), 0.05 if b % 1 else 0.09, -0.5)
+    # kapanış: Fa akoru, yukarı açılan üç nota, çınlayarak biter
+    tingirti("F", g0, 1.0, 1, 3.5); koy(bas(53, 3.0), g0, 0.36); koy(tok(), g0, 0.28)
+    for b, m in [(0, 69), (.5, 72), (1, 77)]: koy(marimba(m, 2.6), g0 + b * v, 0.30, 0.25); koy(marimba(m + 12, 1.2, 0.5), g0 + b * v, 0.07, 0.4)
+    tingirti("F", g0 + 2 * v, 0.55, -1, 3.0); koy(marimba(81, 2.5, 0.6), g0 + 2 * v, 0.16, 0.3)
+    y = np.stack([L, R], 1)
+    n = int(1.1 * sr); ir = (rng.normal(0, 1, (n, 2)) * np.exp(-np.arange(n) / sr * 5.5)[:, None]).astype(np.float32); ir[:int(0.012 * sr)] = 0
+    b, a = butter(1, 4200, fs=sr); ir = lfilter(b, a, ir, axis=0)
+    yank = np.stack([fftconvolve(y[:, k], ir[:, k])[:len(y)] for k in range(2)], 1)
+    y = y + 0.022 * yank
+    b, a = butter(1, 70, btype="high", fs=sr); y = lfilter(b, a, y, axis=0)
+    y = np.tanh(y * 1.4) / 1.4
+    return (y[:N] / max(np.abs(y).max(), 1e-6) * 0.5).astype(np.float32)
+
+if __name__ == "__main__":
+    import soundfile as sf, sys
+    y = uret(16.0, 11.5); sf.write(sys.argv[1], y, SR, subtype="PCM_24")

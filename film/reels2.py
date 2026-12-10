@@ -19,6 +19,7 @@ VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
 SECIM = {"gece": 41, "liste": 42, "bakici": 36, "tulum": 32, "kahve": 41, "soz": 41}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
 IMZA = f"{O.KOK}/ses/vo_r2/imza_60s.wav"
+YENI_MUZIK = True
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
@@ -730,6 +731,9 @@ def ses_kur(ad):
         i = int(t0 * sr); p = iz[max(i, 0):i + N]; return np.pad(p, ((0, N - len(p)), (0, 0)))
     ww = np.clip((t - (g0 - 0.25)) / 0.35, 0, 1)[:, None]; son0 = KAPANIS_TF - g0
     muzik = kes(mz, 0) * np.cos(ww * np.pi / 2) + np.roll(kes(mz, max(son0, 0)), int(max(-son0, 0) * sr), 0) * np.sin(ww * np.pi / 2)
+    if YENI_MUZIK:                                              # özgün reels melodisi: kapanış ölçü başına denk gelir
+        import muzik_reel as MR
+        yeni = MR.uret(SURE, g0, sr); muzik = yeni * (np.sqrt((kes(mz, 0)[:int(g0 * sr)] ** 2).mean()) / np.sqrt((yeni[:int(g0 * sr)] ** 2).mean()))
     efekt = np.zeros((N, 2), np.float32)
     def dogal(ad, tepe):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O.KOK}/ses/dogal/{ad}.mp3", "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"], capture_output=True, check=True)
