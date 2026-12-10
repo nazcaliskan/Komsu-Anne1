@@ -5,12 +5,12 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EDA, AHU = "mBUB5zYuPwfVE6DTcEjf", "xyqF3vGMQlPk3e7yA4DI"
 sys.path.insert(0, f"{KOK}/ses"); from vo_r2_uret import METIN
 YON = {
-    "gece": "[soft, tired but amused, late at night] Saat gece üç. Bebek uyumuyor… [sighs] ben de. [warming up] Mahalleye yazdım: uyanık olan var mı? [pleasantly surprised] Üç anne cevap verdi. [smiling, chuckles] Meğer sokağın yarısı ayaktaymış.",
-    "liste": "[chatty, a little overwhelmed] Bu hafta bakıcı lazım, temizlik lazım, bir de doğum günü pastası. [wry] Eskiden üçü için üç gün arardım. [brightly] Bu sefer mahalleye tek mesaj attım. [happy, relieved] Akşama liste bitmişti.",
-    "bakici": "[confiding, warm] Bakıcıyı internetten bulmadım. [smiling] İki sokak öteden buldum. [reassured] Elif söyledi; kızına iki yıldır o bakıyor. [thoughtful] Tanımadığım birinin beş yıldızı mı, komşumun sözü mü? [warm, certain] Ben komşuma güvenirim.",
-    "tulum": "[fond, smiling] Bu tulum üç bebek büyüttü. [playful] Önce Defne giydi, sonra Can. [happy] Şimdi sıra bizde. [warm] Küçülünce de bir sokak öteye gidecek. [proud, smiling] Bizim mahallede hiçbir şey dolapta beklemiyor.",
-    "kahve": "[warm, smiling, chatting with a close friend] Doğumdan sonra en çok neyi özledim, biliyor musun? [wistful] Biriyle oturup sıcak kahve içmeyi. [brightly] Cumartesi parkta dokuz anneydik. Kahve yine soğudu… [laughing] ama bu sefer gülmekten.",
-    "soz": "[calm, heartfelt] Annelik tek kişilik bir iş değil. [gently] Hiç olmadı. [warm] Soracak biri, emanet edecek biri, kahve içecek biri lazım. [nostalgic] Bizim mahallemiz vardı. [smiling, hopeful] Onun Annea'sı var.",
+    "gece": "[whispering softly, exhausted but amused, 3 am] Saat gece üç. Bebek uyumuyor… [tired little laugh] ben de. [hopeful] Mahalleye yazdım: uyanık olan var mı? [delighted, touched] Üç anne cevap verdi. [laughing warmly] Meğer sokağın yarısı ayaktaymış.",
+    "liste": "[overwhelmed, half laughing] Bu hafta bakıcı lazım, temizlik lazım, bir de doğum günü pastası. [exasperated sigh] Eskiden üçü için üç gün arardım. [excited, bright] Bu sefer mahalleye tek mesaj attım. [joyful, relieved laugh] Akşama liste bitmişti.",
+    "bakici": "[confiding, heartfelt] Bakıcıyı internetten bulmadım. [smiling warmly] İki sokak öteden buldum. [relieved, tender] Elif söyledi; kızına iki yıldır o bakıyor. [wondering aloud] Tanımadığım birinin beş yıldızı mı, komşumun sözü mü? [deeply sure, warm] Ben komşuma güvenirim.",
+    "tulum": "[fond, nostalgic smile] Bu tulum üç bebek büyüttü. [playful, delighted] Önce Defne giydi, sonra Can. [excited, happy] Şimdi sıra bizde. [tender] Küçülünce de bir sokak öteye gidecek. [proud, glowing] Bizim mahallede hiçbir şey dolapta beklemiyor.",
+    "kahve": "[intimate, smiling, to a close friend] Doğumdan sonra en çok neyi özledim, biliyor musun? [longing sigh] Biriyle oturup sıcak kahve içmeyi. [lighting up, joyful] Cumartesi parkta dokuz anneydik. Kahve yine soğudu… [bursting into warm laughter] ama bu sefer gülmekten.",
+    "soz": "[quiet, heartfelt, sincere] Annelik tek kişilik bir iş değil. [softly, with feeling] Hiç olmadı. [warm, yearning] Soracak biri, emanet edecek biri, kahve içecek biri lazım. [nostalgic, tender] Bizim mahallemiz vardı. [hopeful, smiling through emotion] Onun Annea'sı var.",
     "imza": "[cheerful, warm, smiling] Annea. Annelik, birlikte daha kolay.",
 }
 _M = None
@@ -28,7 +28,7 @@ def kelimeler(yol):
             else: k.append((m, round(w.start, 3), round(w.end, 3)))
     return k, len(a) / 16000
 def uret(ad, tohum):
-    body = {"text": YON[ad].replace("Annea", "Anneya"), "model_id": "eleven_v3", "language_code": "tr", "seed": tohum, "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}
+    body = {"text": YON[ad], "model_id": "eleven_v3", "language_code": "tr", "seed": tohum, "voice_settings": {"stability": 0.0 if ad != "imza" else 0.5, "similarity_boost": 0.8}}
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{AHU if ad == 'imza' else EDA}?output_format=mp3_44100_192", json.dumps(body).encode(), {"Content-Type": "application/json", "xi-api-key": "proxy-injected"})
     yol = f"{KOK}/ses/vo_r2/{ad}_{tohum}.mp3"; open(yol, "wb").write(urllib.request.urlopen(req, timeout=240).read())
     kel, sure = kelimeler(yol); hedef = METIN[ad].split()

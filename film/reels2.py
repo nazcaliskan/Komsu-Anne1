@@ -17,8 +17,8 @@ import zaman as Z
 FPS = 60
 VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
-SECIM = {"gece": 27, "liste": 31, "bakici": 36, "tulum": 32, "kahve": 32, "soz": 32}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
-IMZA = f"{O.KOK}/ses/vo_r2/imza_24s.wav"
+SECIM = {"gece": 41, "liste": 42, "bakici": 36, "tulum": 32, "kahve": 41, "soz": 41}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
+IMZA = f"{O.KOK}/ses/vo_r2/imza_60s.wav"
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
