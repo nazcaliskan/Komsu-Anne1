@@ -179,7 +179,7 @@ def ses_kur(ad, vo_yol):
 def uret(ad, ses_yol):
     klasor = f"{O.KOK}/cikti/reels"; cikti = f"{klasor}/annea_reel_{ad}.mp4"; K = O.DIKEY; n = int(round(SURE * FPS))
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{K.W}x{K.H}", "-r", str(FPS), "-i", "-", "-i", ses_yol,
-                           "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", cikti], stdin=subprocess.PIPE)
     t0 = time.time()
     with mp.Pool(mp.cpu_count(), initializer=_hazirla, initargs=(ad,)) as h:
