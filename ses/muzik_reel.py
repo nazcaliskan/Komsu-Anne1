@@ -51,11 +51,21 @@ MEL = [[(0, 69, .5), (.5, 72, 1), (1.5, 69, .5), (2, 65, 1), (3, 67, 1)],
        [(0, 74, 1), (1, 70, .5), (1.5, 74, .5), (2, 77, 1.5), (3.5, 74, .5)],
        [(0, 72, 1), (1, 74, 1), (2, 76, 1), (3, 67, 1)]]
 GIRIS = [(0, 72, 1), (1, 74, 1), (2, 76, 1), (3, 72, .5), (3.5, 76, .5)]     # kapanışa bağlayan ölçü (Do akoru)
-VURUS = [(0, 1.0, 1), (1, 0.7, 1), (1.5, 0.5, -1), (2.5, 0.6, -1), (3, 0.75, 1), (3.5, 0.5, -1)]   # tıngırtı: (vuruş, güç, yön)
+VURUS = [(0, 1.0, 1), (0.5, 0.35, -1), (1, 0.8, 1), (1.5, 0.55, -1), (2, 0.5, 1), (2.5, 0.7, -1), (3, 0.85, 1), (3.5, 0.6, -1)]   # tıngırtı: (vuruş, güç, yön)
+# canlı sürüm: daha hareketli melodi (sekizlikler, senkop)
+MEL = [[(0, 69, .5), (.5, 72, .5), (1, 72, .5), (1.5, 69, .5), (2, 65, .5), (2.5, 67, .5), (3, 69, .5), (3.5, 67, .5)],
+       [(0, 67, .5), (.5, 72, .5), (1, 72, .5), (1.5, 67, .5), (2, 64, .5), (2.5, 67, .5), (3, 72, 1)],
+       [(0, 65, .5), (.5, 69, .5), (1, 69, .5), (1.5, 65, .5), (2, 62, .5), (2.5, 65, .5), (3, 69, .5), (3.5, 72, .5)],
+       [(0, 74, .5), (.5, 74, .5), (1, 72, .5), (1.5, 70, 1), (2.5, 69, .5), (3, 67, .5), (3.5, 65, .5)],
+       [(0, 69, .5), (.5, 72, .5), (1, 77, 1), (2, 76, .5), (2.5, 72, .5), (3, 69, .5), (3.5, 72, .5)],
+       [(0, 67, .5), (.5, 72, .5), (1, 76, 1), (2, 74, .5), (2.5, 72, .5), (3, 67, 1)],
+       [(0, 74, .5), (.5, 70, .5), (1, 74, .5), (1.5, 77, 1), (2.5, 74, .5), (3, 70, .5), (3.5, 74, .5)],
+       [(0, 72, .5), (.5, 72, .5), (1, 74, .5), (1.5, 76, 1), (2.5, 79, .5), (3, 76, .5), (3.5, 72, .5)]]
+GIRIS = [(0, 72, .5), (.5, 72, .5), (1, 74, .5), (1.5, 76, 1), (2.5, 72, .5), (3, 74, .5), (3.5, 76, .5)]
 
 def uret(sure, g0, sr=SR, tohum=7):
     rng = np.random.default_rng(tohum)
-    olcu_n = max(2, int(round(g0 / (240 / 104)))); olcu = g0 / olcu_n; v = olcu / 4
+    olcu_n = max(2, int(round(g0 / (240 / 122)))); olcu = g0 / olcu_n; v = olcu / 4
     N = int(sure * sr); L = np.zeros(N + sr * 4, np.float32); R = np.zeros_like(L)
     def koy(x, t, kaz=1.0, pan=0.0):
         i = int(max(t, 0) * sr); x = x[:len(L) - i]; q = (pan + 1) * np.pi / 4
@@ -67,14 +77,14 @@ def uret(sure, g0, sr=SR, tohum=7):
         t0 = o * olcu; son = o == olcu_n - 1
         ak = "C" if son else DIZI[o % 8]; mel = GIRIS if son else MEL[o % 8]
         for b, guc, yon in VURUS: tingirti(ak, t0 + b * v + rng.uniform(-0.005, 0.005), guc, yon)
-        koy(bas(AKOR[ak][0] + 12, 1.2), t0, 0.34); koy(bas(AKOR[ak][0] + 12, 0.7), t0 + 2.5 * v, 0.24)
+        for b, okt, kz in [(0, 12, 0.36), (1.5, 24, 0.22), (2, 12, 0.30), (3, 19, 0.24), (3.5, 24, 0.20)]: koy(bas(AKOR[ak][0] + okt, 0.5), t0 + b * v, kz)
         for b, m, uz in mel:
             koy(marimba(m, 1.4, rng.uniform(0.85, 1.0)), t0 + b * v + rng.uniform(-0.006, 0.006), 0.30, 0.25)
             koy(marimba(m + 12, 0.8, 0.5), t0 + b * v, 0.07, 0.4)
-        if o >= 1:
-            for b in (1, 3): koy(siklat(rng), t0 + b * v + rng.uniform(-0.004, 0.004), 0.42, 0.15)
-            for b in (0, 2): koy(tok(), t0 + b * v, 0.30)
-        for b in np.arange(0, 4, 0.5): koy(calkala(rng), t0 + b * v + rng.uniform(-0.004, 0.004), 0.05 if b % 1 else 0.09, -0.5)
+        for b in (1, 3) + ((3.5,) if o % 2 else ()):                    # el çırpma: iki katman
+            for k in range(2): koy(siklat(rng), t0 + b * v + 0.011 * k + rng.uniform(-0.004, 0.004), 0.40, 0.15 - 0.3 * k)
+        for b in (0, 2, 2.5): koy(tok(), t0 + b * v, 0.36 if b != 2.5 else 0.22)
+        for b in np.arange(0, 4, 0.25): koy(calkala(rng), t0 + b * v + rng.uniform(-0.003, 0.003), 0.10 if b % 1 == 0.5 else (0.06 if b % 0.5 == 0 else 0.035), -0.5)
     # kapanış: Fa akoru, yukarı açılan üç nota, çınlayarak biter
     tingirti("F", g0, 1.0, 1, 3.5); koy(bas(53, 3.0), g0, 0.36); koy(tok(), g0, 0.28)
     for b, m in [(0, 69), (.5, 72), (1, 77)]: koy(marimba(m, 2.6), g0 + b * v, 0.30, 0.25); koy(marimba(m + 12, 1.2, 0.5), g0 + b * v, 0.07, 0.4)
