@@ -509,21 +509,115 @@ def s_grup(t, w, K):
     return tv
 
 
+# ------------------------------------------------------------------ 9. ekran: ekransız büyüsün
+def _oyuncak(tv, tur, cx, cy, r, a=1.0, aci=0.0):
+    O.daire(tv, cx + r * 0.10, cy + r * 0.16, r * 0.95, (110, 70, 45), 0.14 * a)
+    if tur == "top":
+        O.daire(tv, cx, cy, r, PEMBE, a)
+        for q in (0.0, 2.1, 4.2):
+            P = np.concatenate([[(cx, cy)], [(cx + r * np.cos(aci + q + u), cy + r * np.sin(aci + q + u)) for u in np.linspace(0, 0.9, 10)]])
+            O.cokgen(tv, P.astype(np.float32), [O.BEYAZ, MINT, O.BAL][int(q)//2], a)
+        O.daire(tv, cx, cy, r * 0.22, O.BEYAZ, a)
+    elif tur in "ABC":
+        renk = {"A": MINT, "B": O.BAL, "C": O.LAVANTA}[tur]
+        O.kutu(tv, cx - r, cy - r, cx + r, cy + r, r * 0.24, renk, a); O.kutu(tv, cx - r * 0.72, cy - r * 0.72, cx + r * 0.72, cy + r * 0.72, r * 0.16, (255, 250, 240), 0.9 * a)
+        O.yaz(tv, tur, cx, cy + r * 0.42, "serif", r * 1.2, renk, alfa=a, hiza="orta")
+    elif tur == "ucurtma":
+        P = np.array([(0, -1.2), (0.85, 0), (0, 1.0), (-0.85, 0)], np.float32) * r + (cx, cy)
+        O.cokgen(tv, P, PEMBE, a); O.cokgen(tv, np.array([(0, -1.2), (0.85, 0), (0, 0)], np.float32) * r + (cx, cy), (255, 190, 200), a)
+        yy = np.linspace(0, r * 1.6, 16); O.cizgi_ince(tv, np.stack([cx + r * 0.25 * np.sin(yy / (r * 0.3) + aci * 3), cy + r + yy], 1), MINT_K, max(3, r * 0.06), a)
+    elif tur == "kova":
+        P = np.array([(-0.8, -0.7), (0.8, -0.7), (0.58, 0.8), (-0.58, 0.8)], np.float32) * r + (cx, cy)
+        O.cokgen(tv, P, O.BAL, a); O.kutu(tv, cx - r * 0.9, cy - r * 0.86, cx + r * 0.9, cy - r * 0.58, r * 0.12, (246, 200, 110), a)
+
+OYUNCAK = [("top", -90, 1.25), ("A", -30, 0.9), ("ucurtma", 30, 1.1), ("kova", 90, 0.95), ("B", 150, 0.9), ("C", 210, 0.9)]
+
+def s_ekran(t, w, K):
+    tv = O.zemin(t, K); cx = 540; T1 = 3.9
+    u = O.yumusak(O.ara(t, 1.2, 3.5)); dk = int(round(160 * (1 - u)))
+    O.yaz(tv, "Bugünkü ekran süresi", cx, 330, "nunito", 44, GRI, 700, cik(t, T1), "orta")
+    sure_y = f"{dk // 60} sa {dk % 60:02d} dk" if dk >= 60 else f"{dk} dk"
+    O.yaz(tv, sure_y, cx, 500, "serif", 150, KOYU if dk > 0 else MINT_K, alfa=cik(t, T1), hiza="orta")
+    a = cik(t, T1, 0.4)
+    if a > 0.01:                                                   # tablet: süre düştükçe söner
+        s_ = 1 - 0.18 * u; hw, hh = 330 * s_, 220 * s_; cy = 960 + 120 * (1 - a)
+        O.golge(tv, cx - hw, cy - hh, cx + hw, cy + hh, 40, bulanik=30, alfa=0.25 * a, dy=16)
+        O.kutu(tv, cx - hw, cy - hh, cx + hw, cy + hh, 40, (52, 46, 58), a)
+        par = (1 - u) * (0.8 + 0.2 * np.sin(t * 9))
+        ek = tuple(int(v) for v in O.kar(np.array([40, 36, 46.0]), np.array([120, 170, 230.0]), par))
+        O.kutu(tv, cx - hw + 22, cy - hh + 22, cx + hw - 22, cy + hh - 22, 24, ek, a)
+        O.cokgen(tv, np.array([(-34, -44), (46, 0), (-34, 44)], np.float32) * s_ + (cx, cy), O.BEYAZ, 0.9 * a * (1 - O.ara(u, 0.15, 0.5)))
+        if u > 0.6: O.yaz(tv, "kapandı", cx, cy + 14, "nunito", 40, (150, 140, 150), 700, a * O.ara(u, 0.6, 1.0), "orta")
+    yazG(tv, "Ekran kapanınca", cx, 400, t, T1 + 0.1, "serif", 96, O.METIN, "orta")
+    yazG(tv, "mahalle açılıyor.", cx, 510, t, T1 + 0.55, "serif", 96, KOYU, "orta")
+    b = gir(t, T1 + 0.3, 0.5)
+    if b > 0.01:                                                   # çimen ve oyuncaklar
+        cy = 1060; O.daire(tv, cx, cy, 400 * (0.9 + 0.1 * zip_(t, T1 + 0.3)), (214, 238, 222), b); O.daire(tv, cx, cy, 300, (200, 232, 212), 0.7 * b)
+        for i, (tur, derece, boy) in enumerate(OYUNCAK):
+            t0 = T1 + 0.9 + 0.16 * i; p = zip_(t, t0, 0.45) if t >= t0 else 0.0
+            if p < 0.35: continue
+            q = np.radians(derece); zp = 10 * abs(np.sin((t - t0) * 3 + i))
+            _oyuncak(tv, tur, cx + 255 * np.cos(q), cy + 255 * np.sin(q) - zp, 74 * boy * p, 1.0, t * 0.8 + i)
+        c = gir(t, T1 + 2.1)
+        if c > 0.01:
+            kart(tv, cx - 250, cy - 62, cx + 250, cy + 62, 44, O.BEYAZ, c, 0.14)
+            O.yaz(tv, "Parkta oyun · 16.00", cx, cy - 4, "nunito", 40, O.METIN, 800, c, "orta"); O.yaz(tv, "6 çocuk geliyor", cx, cy + 40, "nunito", 32, MINT_K, 700, c, "orta")
+    yazG(tv, "Çocuklar ekransız büyüsün.", cx, 1590, t, T1 + 3.0, "serif", 72, O.METIN, "orta")
+    return tv
+
+
+# ------------------------------------------------------------------ 10. tanıdık: adını bilen bir mahalle
+SELAM = [(0.20, "Merhaba Defne!", "a", "sag"), (0.46, "Günaydın Defne!", "b", "solust"), (0.72, "Defne, parka mı?", "d", "ust"), (0.97, "Defne geldi!", "e", "alt")]
+
+def s_tanidik(t, w, K):
+    tv = O.zemin(t, K); cx = 540; T1 = 7.0; y0 = 640
+    O.yaz(tv, "Çocuğunun adını", cx, 380, "serif", 92, O.METIN, alfa=cik(t, T1), hiza="orta")
+    yazG(tv, "kaç komşu biliyor?", cx, 488, t, 0.4, "serif", 92, KOYU, "orta", son=T1)
+    yazG(tv, "Annea'da mahalle", cx, 380, t, T1 + 0.1, "serif", 92, O.METIN, "orta")
+    yazG(tv, "birbirini tanır.", cx, 488, t, T1 + 0.5, "serif", 92, MINT_K, "orta")
+    kart(tv, 90, y0, 990, y0 + 720, 44, (229, 243, 236), 1.0)
+    for yy in (150, 340, 530): O.kutu(tv, 90, y0 + yy, 990, y0 + yy + 22, 2, O.BEYAZ, 0.9)
+    for xx in (300, 540, 780): O.kutu(tv, xx, y0, xx + 22, y0 + 720, 2, O.BEYAZ, 0.9)
+    for bx, by, r in [(140, 40, MINT), (380, 220, (253, 241, 216)), (620, 40, (253, 227, 216)), (840, 420, MINT), (380, 420, (238, 232, 250)), (140, 610, (253, 241, 216)), (620, 610, (253, 227, 216)), (840, 220, (238, 232, 250))]:
+        O.kutu(tv, bx, y0 + by, bx + 110, y0 + by + 70, 12, r, 0.5)
+    P = np.array([(190, y0 + 541), (311, y0 + 541), (311, y0 + 351), (551, y0 + 351), (551, y0 + 161), (791, y0 + 161), (880, y0 + 161)], np.float32)
+    u = O.ara(t, 0.9, 6.3); u = u * u * (3 - 2 * u) * 0.4 + u * 0.6
+    O.pin(tv, 190, y0 + 541, 84, PEMBE, delik=O.BEYAZ); O.pin(tv, 880, y0 + 161, 84, MINT, delik=O.BEYAZ)
+    O.yaz(tv, "Ev", 190, y0 + 596, "nunito", 30, O.METIN, 800, 1.0, "orta"); O.yaz(tv, "Park", 880, y0 + 62, "nunito", 30, O.METIN, 800, 1.0, "orta")
+    if u > 0.005: O.cizgi(tv, O.yol_parca(P, 0, u), 10, 1.0, PEMBE, 0.7)
+    say = 0
+    for f, m, tip, yon in SELAM:
+        t0 = 0.9 + 5.4 * f - 0.25
+        if t < t0: continue
+        say += 1; a = gir(t, t0); x, y = O.yol_nokta(P, f); en = O.yazi_olcu(m, "nunito", 34, 700)[0] + 112
+        bx, by = {"sag": (x + 34, y - 40), "solust": (521 - en, y - 128), "ust": (x - en / 2, y - 128), "alt": (970 - en, y + 44)}[yon]
+        bx = float(np.clip(bx, 110, 970 - en)); by += 16 * (1 - zip_(t, t0))
+        kart(tv, bx, by, bx + en, by + 80, 40, O.BEYAZ, a, 0.14)
+        O.yapistir(tv, O.avatar(64, tip), bx + 44, by + 40, a); O.yaz(tv, m, bx + 86, by + 52, "nunito", 34, O.METIN, 700, a)
+    x, y = O.yol_nokta(P, u); zp = 6 * abs(np.sin(t * 9)) * (0 < u < 1)
+    O.daire(tv, x + 4, y + 8, 22, (110, 70, 45), 0.2); O.daire(tv, x, y - zp, 22, O.BEYAZ); O.daire(tv, x, y - zp, 15, KOYU)
+    son = t > T1 + 0.9; n = 12 if son else say
+    kart(tv, 250, y0 + 760, 830, y0 + 850, 45, O.BEYAZ, 1.0, 0.12)
+    O.yaz(tv, f"Defne'yi tanıyan komşu: {n}", cx, y0 + 820, "nunito", 40, MINT_K if son else O.METIN, 800, 1.0, "orta", olcek=1 + 0.10 * np.exp(-max(0, t - T1 - 0.9) * 6) * son)
+    yazG(tv, "Adını bilen bir mahallede büyüsün.", cx, 1620, t, T1 + 1.3, "serif", 62, O.METIN, "orta")
+    return tv
+
+
 SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz,
          "araba": lambda t, w, K: s_tulum(t, w, K, "araba"), "gece2": lambda t, w, K: s_gece(t, w, K, "gece2"), "liste2": lambda t, w, K: s_liste(t, w, K, "liste2"),
-         "talep": s_talep, "grup": s_grup}
+         "talep": s_talep, "grup": s_grup, "ekran": s_ekran, "tanidik": s_tanidik}
 # Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
 ELLE = {
     "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
     "liste2": (9.8, {2: 0.5, 4: 1.1, 8: 1.7, 11: 2.6, 17: 4.2, 19: 4.3, 22: 5.3, 23: 7.0, 24: 7.3, 25: 7.6}),
-    "talep": (10.0, {}), "grup": (10.2, {}),
+    "talep": (10.0, {}), "grup": (10.2, {}), "ekran": (9.6, {}), "tanidik": (10.4, {}),
 }
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
 ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
          "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
-         "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
+         "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
     "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
@@ -535,6 +629,7 @@ EFEKT = {
     "gece2": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste2": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
     "talep": lambda w: [(0.9, "dokunus", 0.3, -0.2), (1.6, "dokunus", 0.3, -0.2), (2.3, "dokunus", 0.3, -0.2), (3.45, "dokunus", 0.7, 0)] + [(4.75 + 0.38 * i, "kalem", 0.6, 0) for i in range(3)],
+    "ekran": lambda w: [(3.5, "dokunus", 0.6, 0), (6.5, "kahkaha", 0.5, 0)], "tanidik": lambda w: [(0.9 + 5.4 * f - 0.25, "dokunus", 0.4, 0) for f in (0.20, 0.46, 0.72, 0.97)],
     "grup": lambda w: [(0.25 + 0.30 * i, "dokunus", 0.3, float(np.sin(i * 2.1))) for i in range(10)] + [(6.2 + 0.4 * i, "dokunus", 0.4, -0.2) for i in range(3)],
 }
 
