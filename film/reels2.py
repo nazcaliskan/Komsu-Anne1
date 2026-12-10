@@ -17,8 +17,8 @@ import zaman as Z
 FPS = 60
 VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
-SECIM = {"gece": 11, "liste": 12, "bakici": 11, "tulum": 11, "kahve": 11, "soz": 11}   # Eda Atlas kayıtları
-IMZA = f"{O.KOK}/ses/vo_r2/imza_11.mp3"
+SECIM = {"gece": 27, "liste": 12, "bakici": 11, "tulum": 11, "kahve": 11, "soz": 11}   # Eda Atlas kayıtları
+IMZA = f"{O.KOK}/ses/vo_r2/imza_24.mp3"
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
@@ -378,14 +378,17 @@ def s_soz(t, w, K):
 
 
 SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz}
-# ses efektleri: (an, tür, pan). tür: pop, tik, dok, pin, can, sus
+# Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
+# ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
+ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
+         "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
-    "gece": lambda w: [(0.05, "can", 0)] + [(w[9] + 0.07 * i, "tik", 0.3) for i in range(12)] + [(w[13] + 0.30 * i, "pop", -0.3) for i in range(3)] + [(w[18], "can", 0.2)],
-    "liste": lambda w: [(w[2], "tik", -0.2), (w[4], "tik", -0.2), (w[8], "tik", -0.2), (w[19], "sus", 0.2), (w[19] + 0.1, "pop", 0.3)] + [(w[22] + 0.45 + 0.32 * i, "dok", -0.2) for i in range(3)] + [(w[25], "can", 0)],
-    "bakici": lambda w: [(w[2], "sus", 0), (w[3] + 0.1, "pin", -0.3), (w[6] - 0.1, "pin", 0.3), (w[7], "pop", 0), (w[19], "can", 0), (w[24] + 0.2, "sus", 0)],
-    "tulum": lambda w: [(w[5] - 0.05, "sus", -0.3), (w[5] + 0.4, "pop", -0.3), (w[8], "sus", 0), (w[8] + 0.45, "pop", 0), (w[10], "sus", 0.3), (w[10] + 0.45, "pop", 0.3), (w[18] + 0.15, "pin", 0.4)],
-    "kahve": lambda w: [(w[8], "pop", 0), (w[13] - 0.1, "sus", 0)] + [(w[14] + 0.13 * i, "tik", np.cos(i)) for i in range(8)] + [(w[20], "can", 0)],
-    "soz": lambda w: [(w[5], "dok", 0), (w[8], "pop", -0.2), (w[10], "pop", -0.2), (w[13], "pop", -0.2), (w[16], "dok", 0)] + [(w[17] + 0.11 * i, "tik", -0.5 + 0.25 * i) for i in range(5)] + [(w[21], "can", 0)],
+    "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.30 * i, "dokunus", 0.5, -0.3) for i in range(3)],
+    "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
+    "bakici": lambda w: [(w[7], "dokunus", 0.5, 0)],
+    "tulum": lambda w: [(w[5] - 0.05, "kumas", 1.0, -0.3), (w[8], "kumas", 0.9, 0), (w[10], "kumas", 0.9, 0.3)],
+    "kahve": lambda w: [(w[8] + 0.1, "fincan", 0.8, 0)] + [(w[14] + 0.13 * i, "fincan", 0.45, float(np.cos(i))) for i in (0, 3, 6)] + [(w[20] + 0.1, "kahkaha", 0.8, 0)],
+    "soz": lambda w: [],
 }
 
 
@@ -423,10 +426,17 @@ def ses_kur(ad):
         i = int(t0 * sr); p = iz[max(i, 0):i + N]; return np.pad(p, ((0, N - len(p)), (0, 0)))
     ww = np.clip((t - (g0 - 0.25)) / 0.35, 0, 1)[:, None]; son0 = KAPANIS_TF - g0
     muzik = kes(mz, 0) * np.cos(ww * np.pi / 2) + np.roll(kes(mz, max(son0, 0)), int(max(-son0, 0) * sr), 0) * np.sin(ww * np.pi / 2)
-    efekt = np.zeros((N, 2)); 
-    son_fx = kes(fx, KAPANIS_TF)[: N - int(g0 * sr)]; efekt[int(g0 * sr):int(g0 * sr) + len(son_fx)] += son_fx
-    uret = {"pop": lambda: SZ.tik(900, 1.0) * 1.6, "tik": lambda: SZ.tik(2400, 0.7), "dok": SZ.dokunus, "pin": lambda: SZ.pin_sesi(0.7), "can": lambda: SZ.can(84, 0.30, 1.6), "sus": lambda: SZ.supurge(0.38, 500, 3200, 0.35)}
-    for an, tur, pan in EFEKT[ad](P["w"]): SZ.koy(efekt, np.asarray(uret[tur](), np.float64), an, 1.0, float(pan))
+    efekt = np.zeros((N, 2), np.float32)
+    def dogal(ad, tepe):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O.KOK}/ses/dogal/{ad}.mp3", "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"], capture_output=True, check=True)
+        x = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy(); return x * (tepe / max(np.abs(x).max(), 1e-6))
+    for ad_, t0, kaz in ORTAM[ad](P["w"]):                      # ortam: uçtan uca, yumuşak giriş; kapanışa kadar sürer
+        x = dogal(ad_, 0.16 * kaz); i = int(max(t0, 0) * sr); n = min(N - i, int((g0 + 0.3 - t0) * sr))
+        y = np.concatenate([x, x[::-1]] * 3)[:n].copy(); f = int(0.5 * sr); y[:f] *= np.linspace(0, 1, f)[:, None]; y[-f:] *= np.linspace(1, 0, f)[:, None]
+        efekt[i:i + n] += y
+    for an, ad_, kaz, pan in EFEKT[ad](P["w"]):
+        x = dogal(ad_, 0.5 * kaz); q = (pan + 1) * np.pi / 4; x = x.mean(1)[:, None] * np.array([np.cos(q), np.sin(q)], np.float32) * 1.41
+        i = int(an * sr); x = x[:N - i]; efekt[i:i + len(x)] += x
     def oku(yol):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
     olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
@@ -436,7 +446,7 @@ def ses_kur(ad):
         i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x
     zarf = uniform_filter1d(maximum_filter1d(np.abs(vo), int(0.30 * sr)), int(0.25 * sr))
     kis = (1 - 0.74 * np.clip(zarf / 0.05, 0, 1))[:, None]
-    miks = np.stack([vo, vo], 1) + muzik * kis + efekt.astype(np.float32) * 0.55
+    miks = np.stack([vo, vo], 1) + muzik * kis * 0.8 + efekt
     f = int(0.3 * sr); miks[-f:] *= (np.linspace(1, 0, f) ** 1.5)[:, None]
     for _ in range(3):
         miks *= 10 ** ((-14 - olcer.integrated_loudness(miks)) / 20)

@@ -3,7 +3,7 @@ import json, base64, urllib.request, sys, os, re
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SES = "mBUB5zYuPwfVE6DTcEjf"   # Eda Atlas (kullanıcının seçtiği ses); beğenilen kayıttaki ayarlar
 METIN = {
-    "gece": "Saat gece üç. Bebek uyumuyor… ben de. Annea'ya yazdım: uyanık olan var mı? Üç anne cevap verdi. Meğer sokağın yarısı ayaktaymış.",
+    "gece": "Saat gece üç. Bebek uyumuyor… ben de. Mahalleye yazdım: uyanık olan var mı? Üç anne cevap verdi. Meğer sokağın yarısı ayaktaymış.",
     "liste": "Bu hafta bakıcı lazım, temizlik lazım, bir de doğum günü pastası. Eskiden üçü için üç gün arardım. Bu sefer mahalleye tek mesaj attım. Akşama liste bitmişti.",
     "bakici": "Bakıcıyı internetten bulmadım. İki sokak öteden buldum. Elif önerdi; kızına iki yıldır o bakıyor. Tanımadığım birinin beş yıldızı mı, komşumun sözü mü? Ben komşuma güvenirim.",
     "tulum": "Bu tulum üç bebek büyüttü. Önce Defne giydi, sonra Can. Şimdi sıra bizde. Küçülünce de bir sokak öteye gidecek. Bizim mahallede hiçbir şey dolapta beklemiyor.",
