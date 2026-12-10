@@ -85,10 +85,29 @@ def uret(sure, g0, sr=SR, tohum=7):
             for k in range(2): koy(siklat(rng), t0 + b * v + 0.011 * k + rng.uniform(-0.004, 0.004), 0.40, 0.15 - 0.3 * k)
         for b in (0, 2, 2.5): koy(tok(), t0 + b * v, 0.36 if b != 2.5 else 0.22)
         for b in np.arange(0, 4, 0.25): koy(calkala(rng), t0 + b * v + rng.uniform(-0.003, 0.003), 0.10 if b % 1 == 0.5 else (0.06 if b % 0.5 == 0 else 0.035), -0.5)
-    # kapanış: Fa akoru, yukarı açılan üç nota, çınlayarak biter
-    tingirti("F", g0, 1.0, 1, 3.5); koy(bas(53, 3.0), g0, 0.36); koy(tok(), g0, 0.28)
-    for b, m in [(0, 69), (.5, 72), (1, 77)]: koy(marimba(m, 2.6), g0 + b * v, 0.30, 0.25); koy(marimba(m + 12, 1.2, 0.5), g0 + b * v, 0.07, 0.4)
-    tingirti("F", g0 + 2 * v, 0.55, -1, 3.0); koy(marimba(81, 2.5, 0.6), g0 + 2 * v, 0.16, 0.3)
+    # kapanışa tırmanış: son ölçünün ikinci yarısında hızlanan el çırpma
+    tb = (olcu_n - 1) * olcu
+    for k, b in enumerate([2, 2.5, 3, 3.25, 3.5, 3.75]):
+        for q in range(2): koy(siklat(rng), tb + b * v + 0.011 * q, 0.22 + 0.06 * k, 0.15 - 0.3 * q)
+    # kapanış: "hadi gel" diyen iki ölçülük imza. Ritim sürer, ezgi yukarı açılır, son vuruş "Hemen katıl" düğmesine denk gelir
+    def zil(m, t, kaz=0.2):
+        koy(marimba(m, 2.6), t, kaz * 1.5, 0.25); koy(marimba(m + 12, 1.6, 0.6), t, kaz * 0.5, 0.4)
+    for b, guc, yon in VURUS: tingirti("F", g0 + b * v, guc, yon)
+    for b, okt, kz in [(0, 12, 0.40), (1.5, 24, 0.24), (2, 12, 0.32), (3, 19, 0.26), (3.5, 24, 0.22)]: koy(bas(41 + okt, 0.5), g0 + b * v, kz)
+    for b in (0, 2, 2.5): koy(tok(), g0 + b * v, 0.38)
+    for b in (1, 3, 3.5):
+        for q in range(2): koy(siklat(rng), g0 + b * v + 0.011 * q, 0.42, 0.15 - 0.3 * q)
+    for b in np.arange(0, 4, 0.25): koy(calkala(rng), g0 + b * v, 0.09 if b % 1 == 0.5 else 0.05, -0.5)
+    for b, m in [(0, 72), (.5, 77), (1, 81), (1.5, 84), (2.5, 81), (3, 84), (3.5, 86)]: zil(m, g0 + b * v)
+    t2 = g0 + 4 * v                                                 # ikinci ölçü: Si bemol, Do, FA!
+    for b, ak, bn in [(0, "Bb", 46), (1, "C", 48)]:
+        tingirti(ak, t2 + b * v, 0.9, 1, 1.0); koy(bas(bn, 0.5), t2 + b * v, 0.36); koy(tok(), t2 + b * v, 0.36)
+        for q in range(2): koy(siklat(rng), t2 + (b + 0.5) * v + 0.011 * q, 0.40, 0.15 - 0.3 * q)
+    for b, m in [(0, 86), (.5, 82), (1, 84), (1.5, 88)]: zil(m, t2 + b * v)
+    tf = t2 + 2 * v                                                 # son vuruş
+    tingirti("F", tf, 1.0, 1, 3.5); tingirti("F", tf + 0.02, 0.8, -1, 3.5); koy(bas(41, 2.5), tf, 0.42); koy(bas(53, 2.5), tf, 0.30); koy(tok(), tf, 0.42)
+    for q in range(3): koy(siklat(rng), tf + 0.011 * q, 0.45, -0.3 + 0.3 * q)
+    for m in (77, 81, 84, 89): zil(m, tf, 0.16)
     y = np.stack([L, R], 1)
     n = int(1.1 * sr); ir = (rng.normal(0, 1, (n, 2)) * np.exp(-np.arange(n) / sr * 5.5)[:, None]).astype(np.float32); ir[:int(0.012 * sr)] = 0
     b, a = butter(1, 4200, fs=sr); ir = lfilter(b, a, ir, axis=0)
