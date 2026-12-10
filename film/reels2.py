@@ -21,7 +21,7 @@ KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
 SECIM = {"gece": 41, "liste": 42, "bakici": 36, "tulum": 32, "kahve": 41, "soz": 41}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
 IMZA = f"{O.KOK}/ses/vo_r2/imza_60s.wav"
 YENI_MUZIK = True
-MUZIK_STIL = {"gece": "ninni", "gece2": "ninni", "soz": "ninni",                       # sakin reels'ler
+MUZIK_STIL = {"gece": "ninni", "gece2": "ninni", "soz": "ninni", "eczane": "ninni", "ilkhafta": "vals",                       # sakin reels'ler
               "tanidik": "pop", "ekran": "pop", "grup": "pop", "liste": "pop", "liste2": "pop"}   # kalanlar: vals
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
@@ -608,8 +608,18 @@ def s_tanidik(t, w, K):
 
 
 # ------------------------------------------------------------------ 11. talepweb: düğme web sayfasına taşır
-WEB_SONUC = [("Ayşe Hanım", "d", "8 yıl deneyim · cumartesi uygun", "Talep sayfasından", (253, 241, 216), (150, 105, 40)),
-             ("Elif", "a", "Ayten Hanım'ı öneririm, iki yıldır bizde.", "Komşu önerisi", O.NIL_ACIK, MINT_K)]
+_SARI, _SARI_Y = (253, 241, 216), (150, 105, 40)
+TW_V = {
+    "talepweb": dict(b1="Bakıcı mı lazım?", dugme="Bakıcı talep et", sayfa="Bakıcı talebi", b3="Başvuran bakıcılar,",
+                     alan=[("Ne zaman", "Cumartesi · 19.00–23.00"), ("Kimin için", "Defne · 14 aylık"), ("Nerede", "Evimizde · Beşiktaş")],
+                     sonuc=[("Ayşe Hanım", "d", "8 yıl deneyim · cumartesi uygun", "Talep sayfasından", _SARI, _SARI_Y), ("Elif", "a", "Ayten Hanım'ı öneririm, iki yıldır bizde.", "Komşu önerisi", O.NIL_ACIK, MINT_K)]),
+    "temizlik": dict(b1="Ev temizliği mi lazım?", dugme="Temizlik talep et", sayfa="Temizlik talebi", b3="Başvuranlar,",
+                     alan=[("Ne zaman", "Perşembe · 10.00–14.00"), ("Ne kadar", "3+1 · genel temizlik"), ("Nerede", "Beşiktaş")],
+                     sonuc=[("Fatma Hanım", "c", "6 yıl deneyim · perşembe uygun", "Talep sayfasından", _SARI, _SARI_Y), ("Zeynep", "b", "Üç yıldır bize geliyor, çok memnunuz.", "Komşu önerisi", O.NIL_ACIK, MINT_K)]),
+    "usta": dict(b1="Usta mı lazım?", dugme="Usta talep et", sayfa="Usta talebi", b3="Başvuran ustalar,",
+                 alan=[("Ne işi", "Mutfak musluğu damlatıyor"), ("Ne zaman", "Bu hafta · akşam 6'dan sonra"), ("Nerede", "Beşiktaş")],
+                 sonuc=[("Hasan Usta", "f", "Tesisat · 12 yıl · yarın akşam uygun", "Talep sayfasından", _SARI, _SARI_Y), ("Selin", "e", "Bizim kombiyi de o yaptı, eli temiz.", "Komşu önerisi", O.NIL_ACIK, MINT_K)]),
+}
 
 def _dugme(tv, cx, by, yazi, t, TD, a, sonra=None, en=380):
     bas = t >= TD; nb = 1 + 0.03 * np.sin(t * 6) * (0 if bas else 1) - 0.05 * np.exp(-max(0, t - TD) * 14) * bas
@@ -620,13 +630,13 @@ def _dugme(tv, cx, by, yazi, t, TD, a, sonra=None, en=380):
     if bas:
         for k in range(2): O.halka(tv, cx, by, 60 + 420 * O.cik(O.ara(t, TD + 0.1 * k, TD + 0.7 + 0.1 * k)), 0.5 * (1 - O.ara(t, TD + 0.1 * k, TD + 0.7 + 0.1 * k)) * a, PEMBE, 6)
 
-def s_talepweb(t, w, K):
-    tv = O.zemin(t, K); cx = 540; T1, T2 = 2.5, 6.3
-    O.yaz(tv, "Bakıcı mı lazım?", cx, 380, "serif", 92, O.METIN, alfa=cik(t, T1), hiza="orta")
+def s_talepweb(t, w, K, v="talepweb"):
+    V = TW_V[v]; tv = O.zemin(t, K); cx = 540; T1, T2 = 2.5, 6.3
+    O.yaz(tv, V["b1"], cx, 380, "serif", 92 if len(V["b1"]) < 19 else 80, O.METIN, alfa=cik(t, T1), hiza="orta")
     yazG(tv, "Tek düğme yeter.", cx, 488, t, 0.35, "serif", 92, KOYU, "orta", son=T1)
     yazG(tv, "Düğme seni", cx, 380, t, T1 + 0.1, "serif", 92, O.METIN, "orta", son=T2)
     yazG(tv, "talep sayfasına taşır.", cx, 488, t, T1 + 0.45, "serif", 92, KOYU, "orta", son=T2)
-    yazG(tv, "Başvuran bakıcılar,", cx, 380, t, T2 + 0.1, "serif", 92, O.METIN, "orta")
+    yazG(tv, V["b3"], cx, 380, t, T2 + 0.1, "serif", 92, O.METIN, "orta")
     yazG(tv, "üstüne komşu önerisi.", cx, 488, t, T2 + 0.5, "serif", 92, MINT_K, "orta")
     a = cik(t, T1 + 0.25, 0.3)
     if a > 0.01:                                                   # uygulama kartı
@@ -634,7 +644,7 @@ def s_talepweb(t, w, K):
         kart(tv, 100, y0, 980, y0 + 430, 46, O.BEYAZ, a)
         O.yaz(tv, "Mahallen", 160, y0 + 96, "nunito", 50, O.METIN, 800, a)
         O.yaz(tv, "Beşiktaş · 128 doğrulanmış anne", 160, y0 + 156, "nunito", 34, GRI, 700, a)
-        _dugme(tv, cx, y0 + 310, "Bakıcı talep et", t, 1.7, a)
+        _dugme(tv, cx, y0 + 310, V["dugme"], t, 1.7, a)
     b = gir(t, T1, 0.5) * cik(t, T2 + 0.1, 0.3)
     if b > 0.01:                                                   # tarayıcı penceresi
         y0 = 620 + 900 * (1 - O.cik(O.ara(t, T1, T1 + 0.55))) - 50 * (1 - cik(t, T2 + 0.1, 0.3))
@@ -643,15 +653,15 @@ def s_talepweb(t, w, K):
         for k, r in enumerate([PEMBE, O.BAL, MINT]): O.daire(tv, 124 + 44 * k, y0 + 56, 13, r, b)
         O.kutu(tv, 270, y0 + 26, 950, y0 + 86, 30, O.BEYAZ, b)
         O.daire(tv, 306, y0 + 56, 9, MINT_K, b); O.yaz(tv, "annea.app", 330, y0 + 69, "nunito", 34, O.METIN, 700, b)
-        O.yaz(tv, "Bakıcı talebi", 130, y0 + 204, "nunito", 52, O.METIN, 800, b)
-        for i, (et, deger, t0) in enumerate([("Ne zaman", "Cumartesi · 19.00–23.00", T1 + 0.8), ("Kimin için", "Defne · 14 aylık", T1 + 1.3), ("Nerede", "Evimizde · Beşiktaş", T1 + 1.8)]):
-            y = y0 + 290 + 150 * i
+        O.yaz(tv, V["sayfa"], 130, y0 + 204, "nunito", 52, O.METIN, 800, b)
+        for i, (et, deger) in enumerate(V["alan"]):
+            t0 = T1 + 0.8 + 0.5 * i; y = y0 + 290 + 150 * i
             O.yaz(tv, et, 130, y, "nunito", 32, GRI, 700, b)
             O.kutu(tv, 130, y + 22, 950, y + 102, 22, (248, 242, 236), b)
             d = gir(t, t0)
             if d > 0.01: O.yaz(tv, deger, 160 + 16 * (1 - zip_(t, t0)), y + 76, "nunito", 40, O.METIN, 700, b * d)
         _dugme(tv, cx, y0 + 820, "Talebi gönder", t, T1 + 2.6, b, "Talebin alındı")
-    for i, (ad, tip, satir, etiket, er, ey) in enumerate(WEB_SONUC):   # iki kaynak
+    for i, (ad, tip, satir, etiket, er, ey) in enumerate(V["sonuc"]):   # iki kaynak
         t0 = T2 + 0.6 + 0.6 * i; a = gir(t, t0)
         if a < 0.01: continue
         y0 = 640 + 330 * i + 44 * (1 - zip_(t, t0))
@@ -668,21 +678,78 @@ def s_talepweb(t, w, K):
     return tv
 
 
+# ------------------------------------------------------------------ 12. ilkhafta: eve yeni gelen anneye mahalle sofrası
+SOFRA = [("Pzt", "Elif", "a", "Mercimek çorbası"), ("Sal", "Zeynep", "b", "Ispanaklı börek"), ("Çar", "Selin", "e", "Fırın makarna"),
+         ("Per", "Merve", "d", "Tavuk sote"), ("Cum", "Ayşe", "c", "Zeytinyağlı fasulye")]
+
+def s_ilkhafta(t, w, K):
+    tv = O.zemin(t, K); cx = 540; T1 = 6.6
+    O.yaz(tv, "Eve yeni geldiniz.", cx, 330, "serif", 92, O.METIN, alfa=cik(t, T1), hiza="orta")
+    yazG(tv, "Yemeği kim düşünecek?", cx, 438, t, 0.4, "serif", 84, KOYU, "orta", son=T1)
+    yazG(tv, "İlk hafta", cx, 330, t, T1 + 0.1, "serif", 92, O.METIN, "orta")
+    yazG(tv, "mahalle sofrayı kurar.", cx, 438, t, T1 + 0.5, "serif", 84, MINT_K, "orta")
+    y0 = 560; kart(tv, 90, y0, 990, y0 + 890, 46, O.BEYAZ, 1.0)
+    O.yaz(tv, "Hoş geldin haftası", 150, y0 + 92, "nunito", 50, O.METIN, 800)
+    dolu = sum(t >= 1.5 + 0.85 * i for i in range(5))
+    O.yaz(tv, f"{dolu}/5 gün dolu", 930, y0 + 90, "nunito", 34, MINT_K if dolu == 5 else GRI, 800, 1.0, "sag")
+    for i, (gun, ad, tip, yemek) in enumerate(SOFRA):
+        y = y0 + 140 + 146 * i; t0 = 1.5 + 0.85 * i; a = gir(t, t0)
+        O.kutu(tv, 140, y, 940, y + 124, 30, tuple(int(v) for v in O.kar(np.array([248, 242, 236.0]), np.array(O.NIL_ACIK, float), a)), 1.0)
+        O.daire(tv, 208, y + 62, 46, O.BEYAZ); O.yaz(tv, gun, 208, y + 76, "nunito", 34, O.METIN, 800, 1.0, "orta")
+        if a < 0.01: O.yaz(tv, "boş", 290, y + 76, "nunito", 36, GRI, 600, 0.6); continue
+        k = zip_(t, t0)
+        O.yapistir(tv, O.avatar(int(84 * (0.6 + 0.4 * k)), tip), 316, y + 62, a)
+        O.yaz(tv, yemek, 384, y + 56, "nunito", 40, O.METIN, 800, a); O.yaz(tv, f"{ad} getiriyor", 384, y + 100, "nunito", 30, MINT_K, 700, a)
+        O.daire(tv, 884, y + 62, 26 * k, MINT, a); O.cizgi_ince(tv, np.array([(872, y + 62), (881, y + 72), (897, y + 52)], np.float32), O.BEYAZ, 6, a)
+    yazG(tv, "Sen sadece bebeğine bak.", cx, 1560, t, T1 + 1.5, "serif", 76, O.METIN, "orta")
+    return tv
+
+
+# ------------------------------------------------------------------ 13. eczane: gece yarısı tek soru, iki dakikada cevap
+def s_eczane(t, w, K):
+    tv = _gece_zemin(K).copy(); cx = 540; T1 = 5.6
+    O.yaz(tv, "Pazar gecesi", cx, 250, "nunito", 40, (200, 190, 215), 700, 1.0, "orta")
+    O.yaz(tv, "23:40", cx, 420, "serif", 190, (255, 246, 232), alfa=1.0, hiza="orta")
+    yazG(tv, "Ateş düşürücü bitti.", cx, 520, t, 0.5, "nunito", 50, (255, 246, 232), "orta", 600, son=T1)
+    yazG(tv, "İki dakikada cevap.", cx, 520, t, T1 + 0.1, "serif", 66, (255, 214, 220), "orta")
+    a = gir(t, 1.5)
+    if a > 0.01: balon(tv, ["Nöbetçi eczane nerede?"], 960, 640 + 30 * (1 - zip_(t, 1.5)), a, sag=True, renk=PEMBE)
+    for i, (ad, tip, m) in enumerate([("Zeynep", "b", ["Çarşıdaki açık, az önce oradaydım."]), ("Elif", "a", ["400 metre, köşedeki. Geçmiş olsun!"])]):
+        t0 = 2.7 + 0.9 * i; a = gir(t, t0)
+        if a > 0.01: balon(tv, m, 120, 800 + 150 * i + 30 * (1 - zip_(t, t0)), a, ad=ad, tip=tip, boyut=40)
+    b = gir(t, 4.4, 0.4)
+    if b > 0.01:                                                   # küçük harita kartı
+        y0 = 1130 + 40 * (1 - zip_(t, 4.4)); kart(tv, 120, y0, 960, y0 + 330, 40, (240, 246, 242), b, 0.3)
+        for yy in (110, 220): O.kutu(tv, 120, y0 + yy, 960, y0 + yy + 18, 2, O.BEYAZ, 0.9 * b)
+        for xx in (330, 560, 780): O.kutu(tv, xx, y0, xx + 18, y0 + 330, 2, O.BEYAZ, 0.9 * b)
+        P = np.array([(220, y0 + 229), (569, y0 + 229), (569, y0 + 119), (800, y0 + 119)], np.float32); u = O.yumusak(O.ara(t, 4.7, 5.9))
+        O.pin(tv, 220, y0 + 229, 70, PEMBE, alfa=b, delik=O.BEYAZ)
+        if u > 0.005: O.cizgi(tv, O.yol_parca(P, 0, u), 9, b, PEMBE, 0.7)
+        if u > 0.95:
+            O.daire(tv, 800, y0 + 119, 40 * zip_(t, 5.85), MINT, b); O.kutu(tv, 780, y0 + 111, 820, y0 + 127, 3, O.BEYAZ, b); O.kutu(tv, 792, y0 + 99, 808, y0 + 139, 3, O.BEYAZ, b)
+            O.yaz(tv, "Nöbetçi eczane · 400 m", 930, y0 + 196, "nunito", 30, O.METIN, 800, b * gir(t, 5.9), "sag")
+    yazG(tv, "Gece yarısı bile", cx, 1560, t, T1 + 1.3, "serif", 72, (255, 246, 232), "orta")
+    yazG(tv, "mahallen uyanık.", cx, 1650, t, T1 + 1.7, "serif", 72, (255, 214, 220), "orta")
+    return tv
+
+
 SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz,
          "araba": lambda t, w, K: s_tulum(t, w, K, "araba"), "gece2": lambda t, w, K: s_gece(t, w, K, "gece2"), "liste2": lambda t, w, K: s_liste(t, w, K, "liste2"),
-         "talep": s_talep, "grup": s_grup, "ekran": s_ekran, "tanidik": s_tanidik, "talepweb": s_talepweb}
+         "talep": s_talep, "grup": s_grup, "ekran": s_ekran, "tanidik": s_tanidik, "talepweb": s_talepweb, "temizlik": lambda t, w, K: s_talepweb(t, w, K, "temizlik"), "usta": lambda t, w, K: s_talepweb(t, w, K, "usta"),
+         "ilkhafta": s_ilkhafta, "eczane": s_eczane}
 # Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
 ELLE = {
     "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
     "liste2": (9.8, {2: 0.5, 4: 1.1, 8: 1.7, 11: 2.6, 17: 4.2, 19: 4.3, 22: 5.3, 23: 7.0, 24: 7.3, 25: 7.6}),
-    "talep": (10.0, {}), "grup": (10.2, {}), "ekran": (9.6, {}), "tanidik": (10.4, {}), "talepweb": (10.3, {}),
+    "talep": (10.0, {}), "grup": (10.2, {}), "ekran": (9.6, {}), "tanidik": (10.4, {}), "talepweb": (10.3, {}), "temizlik": (10.3, {}), "usta": (10.3, {}), "ilkhafta": (10.2, {}), "eczane": (9.6, {}),
 }
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
 ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
          "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
-         "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "talepweb": lambda w: [("ev_ortam", 0.0, 0.8)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
+         "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "talepweb": lambda w: [("ev_ortam", 0.0, 0.8)], "temizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "usta": lambda w: [("ev_ortam", 0.0, 0.8)],
+         "ilkhafta": lambda w: [("ev_ortam", 0.0, 0.8)], "eczane": lambda w: [("gece_ortam", 0.0, 1.0)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
     "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
@@ -695,7 +762,9 @@ EFEKT = {
     "liste2": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
     "talep": lambda w: [(0.9, "dokunus", 0.3, -0.2), (1.6, "dokunus", 0.3, -0.2), (2.3, "dokunus", 0.3, -0.2), (3.45, "dokunus", 0.7, 0)] + [(4.75 + 0.38 * i, "kalem", 0.6, 0) for i in range(3)],
     "ekran": lambda w: [(3.5, "dokunus", 0.6, 0), (6.5, "kahkaha", 0.5, 0)], "tanidik": lambda w: [(0.9 + 5.4 * f - 0.25, "dokunus", 0.4, 0) for f in (0.20, 0.46, 0.72, 0.97)],
-    "talepweb": lambda w: [(1.7, "dokunus", 0.6, 0), (5.1, "dokunus", 0.6, 0)],
+    "talepweb": lambda w: [(1.7, "dokunus", 0.6, 0), (5.1, "dokunus", 0.6, 0)], "temizlik": lambda w: [(1.7, "dokunus", 0.6, 0), (5.1, "dokunus", 0.6, 0)],
+    "usta": lambda w: [(1.7, "dokunus", 0.6, 0), (5.1, "dokunus", 0.6, 0)], "ilkhafta": lambda w: [(1.5 + 0.85 * i, "dokunus", 0.4, 0) for i in range(5)],
+    "eczane": lambda w: [(1.5, "dokunus", 0.5, 0), (2.7, "dokunus", 0.4, 0), (3.6, "dokunus", 0.4, 0)],
     "grup": lambda w: [(0.25 + 0.30 * i, "dokunus", 0.3, float(np.sin(i * 2.1))) for i in range(10)] + [(6.2 + 0.4 * i, "dokunus", 0.4, -0.2) for i in range(3)],
 }
 
