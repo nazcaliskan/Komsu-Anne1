@@ -17,13 +17,13 @@ import zaman as Z
 FPS = 60
 VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
-SECIM = {"gece": 27, "liste": 12, "bakici": 11, "tulum": 11, "kahve": 11, "soz": 11}   # Eda Atlas kayıtları
-IMZA = f"{O.KOK}/ses/vo_r2/imza_24.mp3"
+SECIM = {"gece": 27, "liste": 31, "bakici": 36, "tulum": 32, "kahve": 32, "soz": 32}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
+IMZA = f"{O.KOK}/ses/vo_r2/imza_24s.wav"
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
 def plan(ad):
-    d = json.load(open(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.json"))
+    d = json.load(open(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.json"))
     w = [VO0 + k[1] for k in d["kelimeler"]]
     g0 = round((VO0 + d["sure"] + 0.45) * FPS) / FPS
     return dict(ad=ad, w=w, gecis=(g0, g0 + 0.30), sure=g0 + (Z.SURE - KAPANIS_TF) + 0.85)
@@ -124,7 +124,7 @@ def s_gece(t, w, K):
     if a > 0.01: balon(tv, [soru[:n] if n else "…"], 1000, 850 + 30 * (1 - zip_(t, w[7])), a, sag=True, renk=PEMBE, boyut=46)
     yanan = {2: 0.0}
     for i, (ad, m, tip) in enumerate(GECE_CEVAP):
-        t0 = w[13] + 0.30 * i; a = gir(t, t0)
+        t0 = w[13] + 0.22 * i; a = gir(t, t0)
         if a > 0.01: balon(tv, [m], 80, 985 + 146 * i + 34 * (1 - zip_(t, t0)), a, ad=ad, tip=tip)
         yanan[[0, 4, 1][i]] = t0 + 0.05
     yanan[5] = w[18]; 
@@ -383,7 +383,7 @@ SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum,
 ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
          "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
-    "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.30 * i, "dokunus", 0.5, -0.3) for i in range(3)],
+    "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
     "bakici": lambda w: [(w[7], "dokunus", 0.5, 0)],
     "tulum": lambda w: [(w[5] - 0.05, "kumas", 1.0, -0.3), (w[8], "kumas", 0.9, 0), (w[10], "kumas", 0.9, 0.3)],
@@ -440,7 +440,7 @@ def ses_kur(ad):
     def oku(yol):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
     olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
-    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.mp3"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
+    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.wav"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
     for x, an in parcalar:
         x = x * 10 ** ((-16 - olcer.integrated_loudness(np.pad(x, (0, max(0, int(0.5 * sr) - len(x)))))) / 20)
         i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x

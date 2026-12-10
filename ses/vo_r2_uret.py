@@ -5,7 +5,7 @@ SES = "mBUB5zYuPwfVE6DTcEjf"   # Eda Atlas (kullanıcının seçtiği ses); beğ
 METIN = {
     "gece": "Saat gece üç. Bebek uyumuyor… ben de. Mahalleye yazdım: uyanık olan var mı? Üç anne cevap verdi. Meğer sokağın yarısı ayaktaymış.",
     "liste": "Bu hafta bakıcı lazım, temizlik lazım, bir de doğum günü pastası. Eskiden üçü için üç gün arardım. Bu sefer mahalleye tek mesaj attım. Akşama liste bitmişti.",
-    "bakici": "Bakıcıyı internetten bulmadım. İki sokak öteden buldum. Elif önerdi; kızına iki yıldır o bakıyor. Tanımadığım birinin beş yıldızı mı, komşumun sözü mü? Ben komşuma güvenirim.",
+    "bakici": "Bakıcıyı internetten bulmadım. İki sokak öteden buldum. Elif söyledi; kızına iki yıldır o bakıyor. Tanımadığım birinin beş yıldızı mı, komşumun sözü mü? Ben komşuma güvenirim.",
     "tulum": "Bu tulum üç bebek büyüttü. Önce Defne giydi, sonra Can. Şimdi sıra bizde. Küçülünce de bir sokak öteye gidecek. Bizim mahallede hiçbir şey dolapta beklemiyor.",
     "kahve": "Doğumdan sonra en çok neyi özledim, biliyor musun? Biriyle oturup sıcak kahve içmeyi. Cumartesi parkta dokuz anneydik. Kahve yine soğudu… ama bu sefer gülmekten.",
     "soz": "Annelik tek kişilik bir iş değil. Hiç olmadı. Soracak biri, emanet edecek biri, kahve içecek biri lazım. Bizim mahallemiz vardı. Onun Annea'sı var.",
