@@ -1,7 +1,7 @@
-"""Yeni reels seslendirmeleri: anadili Türkçe ses (Miren), tek nefeste, kesilmeden. Cümle başları hizalamadan alınır."""
+"""Yeni reels seslendirmeleri: Eda Atlas, tek nefeste, kesilmeden. Cümle başları hizalamadan alınır."""
 import json, base64, urllib.request, sys, os, re
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SES = "Nrelr6S9zIOMdQDRRk7Z"   # Miren (Türkçe, İstanbul)
+SES = "mBUB5zYuPwfVE6DTcEjf"   # Eda Atlas (kullanıcının seçtiği ses); beğenilen kayıttaki ayarlar
 METIN = {
     "gece": "Saat gece üç. Bebek uyumuyor… ben de. Annea'ya yazdım: uyanık olan var mı? Üç anne cevap verdi. Meğer sokağın yarısı ayaktaymış.",
     "liste": "Bu hafta bakıcı lazım, temizlik lazım, bir de doğum günü pastası. Eskiden üçü için üç gün arardım. Bu sefer mahalleye tek mesaj attım. Akşama liste bitmişti.",
@@ -12,7 +12,7 @@ METIN = {
     "imza": "Annea. Annelik, birlikte daha kolay.",
 }
 def uret(ad, tohum):
-    body = {"text": METIN[ad], "model_id": "eleven_multilingual_v2", "seed": tohum, "voice_settings": {"stability": 0.38, "similarity_boost": 0.75, "style": 0.35, "use_speaker_boost": True}}
+    body = {"text": METIN[ad], "model_id": "eleven_multilingual_v2", "seed": tohum, "language_code": "tr", "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": 1.0}}
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{SES}/with-timestamps?output_format=mp3_44100_192", json.dumps(body).encode(), {"Content-Type": "application/json", "xi-api-key": "proxy-injected"})
     d = json.load(urllib.request.urlopen(req, timeout=180)); a = d["alignment"]
     open(f"{KOK}/ses/vo_r2/{ad}_{tohum}.mp3", "wb").write(base64.b64decode(d["audio_base64"]))

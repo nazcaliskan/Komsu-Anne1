@@ -17,8 +17,8 @@ import zaman as Z
 FPS = 60
 VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
-SECIM = {"gece": 2, "liste": 1, "bakici": 2, "tulum": 2, "kahve": 2, "soz": 1}
-IMZA = f"{O.KOK}/ses/vo_r2/imza_1.mp3"
+SECIM = {"gece": 11, "liste": 12, "bakici": 11, "tulum": 11, "kahve": 11, "soz": 11}   # Eda Atlas kayıtları
+IMZA = f"{O.KOK}/ses/vo_r2/imza_11.mp3"
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
@@ -26,7 +26,7 @@ def plan(ad):
     d = json.load(open(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.json"))
     w = [VO0 + k[1] for k in d["kelimeler"]]
     g0 = round((VO0 + d["sure"] + 0.45) * FPS) / FPS
-    return dict(ad=ad, w=w, gecis=(g0, g0 + 0.30), sure=g0 + (Z.SURE - KAPANIS_TF) + 0.30)
+    return dict(ad=ad, w=w, gecis=(g0, g0 + 0.30), sure=g0 + (Z.SURE - KAPANIS_TF) + 0.85)
 
 
 # ------------------------------------------------------------------ küçük yardımcılar
@@ -430,7 +430,7 @@ def ses_kur(ad):
     def oku(yol):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
     olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
-    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.mp3"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.62)])
+    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}.mp3"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
     for x, an in parcalar:
         x = x * 10 ** ((-16 - olcer.integrated_loudness(np.pad(x, (0, max(0, int(0.5 * sr) - len(x)))))) / 20)
         i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x
