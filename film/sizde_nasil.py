@@ -1,6 +1,6 @@
 """“Sizde nasıl?” serisi: yalnızca yazı ve basit çizimle sessiz reels'ler (1080x1920, 30 fps, H.264) ve kapak görselleri.
 Kullanım: python3 film/sizde_nasil.py            → üç mp4, üç kapak PNG, bir kontrol görseli (cikti/reels/)
-Kurallar: krem zemin, kahverengi yazı, tek vurgu pembe; mint yalnızca kapanış kartında. İlk kare DM Serif Display, diğerleri Outfit.
+Kurallar: krem zemin, kahverengi yazı, tek vurgu pembe. Kapanış kartında resmî logo kendi renkleriyle. İlk kare DM Serif Display, diğerleri Outfit.
 Her satır tek kare (en çok 3 sn); son 2 sn kapanış kartı. Ses yok."""
 import os, re, subprocess, sys
 import numpy as np
@@ -88,11 +88,9 @@ def taban():
     im = Image.new("RGB", (W, H), KREM); etiket(ImageDraw.Draw(im)); return im
 
 def logo(yukseklik):
-    """Resmî yatay logo; yalnızca ölçeklenir, renkler seri paletine eşlenir (yeşil→mint, mercan→pembe)."""
-    im = np.asarray(Image.open(f"{KOK}/assets/marka/png/yatay.png").convert("RGBA")).copy()
-    kirmizi = (im[..., 0].astype(int) - im[..., 1]) > 40
-    im[..., :3] = np.where(kirmizi[..., None], np.array(PEMBE, np.uint8), np.array(MINT, np.uint8))
-    im = Image.fromarray(im); return im.resize((round(im.width * yukseklik / im.height), yukseklik), Image.LANCZOS)
+    """Resmî yatay logo, kendi renkleriyle (mercan ve adaçayı yeşili); yalnızca ölçeklenir."""
+    im = Image.open(f"{KOK}/assets/marka/png/yatay.png").convert("RGBA")
+    return im.resize((round(im.width * yukseklik / im.height), yukseklik), Image.LANCZOS)
 
 def kapanis_karti():
     im = Image.new("RGB", (W, H), KREM); d = ImageDraw.Draw(im); lg = logo(150)
