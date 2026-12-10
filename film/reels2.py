@@ -21,6 +21,8 @@ KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
 SECIM = {"gece": 41, "liste": 42, "bakici": 36, "tulum": 32, "kahve": 41, "soz": 41}   # Eda Atlas, ifadeli model; duraklar kısaltılmış (…s)
 IMZA = f"{O.KOK}/ses/vo_r2/imza_60s.wav"
 YENI_MUZIK = True
+MUZIK_STIL = {"gece": "ninni", "gece2": "ninni", "soz": "ninni",                       # sakin reels'ler
+              "tanidik": "pop", "ekran": "pop", "grup": "pop", "liste": "pop", "liste2": "pop"}   # kalanlar: vals
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
@@ -734,7 +736,8 @@ def ses_kur(ad):
     muzik = kes(mz, 0) * np.cos(ww * np.pi / 2) + np.roll(kes(mz, max(son0, 0)), int(max(-son0, 0) * sr), 0) * np.sin(ww * np.pi / 2)
     if YENI_MUZIK:                                              # özgün reels melodisi: kapanış ölçü başına denk gelir
         import muzik_reel as MR
-        stil = os.environ.get("ANNEA_MUZIK", "")                  # boş: kendi melodimiz; vals/pop/ninni: Yine Bir Gülnihal düzenlemeleri
+        stil = os.environ.get("ANNEA_MUZIK", MUZIK_STIL.get(ad, "vals"))   # Yine Bir Gülnihal düzenlemesi; "kendi": kendi melodimiz
+        if stil == "kendi": stil = ""
         if stil:
             import muzik_gulnihal as MG; yeni = MG.uret(SURE, g0, sr, stil)
         else: yeni = MR.uret(SURE, g0, sr, sakin=ad in ("gece", "gece2"))
