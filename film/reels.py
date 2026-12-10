@@ -177,7 +177,7 @@ def ses_kur(ad, vo_yol):
 
 
 def uret(ad, ses_yol):
-    klasor = f"{O.KOK}/cikti/reels"; cikti = f"{klasor}/annea_reel_{ad}.mp4"; K = O.DIKEY; n = int(round(SURE * FPS))
+    klasor = f"{O.KOK}/cikti/reels"; son_ad = f"{klasor}/annea_reel_{ad}.mp4"; cikti = f"{klasor}/_gecici_{ad}.mp4"; K = O.DIKEY; n = int(round(SURE * FPS))
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{K.W}x{K.H}", "-r", str(FPS), "-i", "-", "-i", ses_yol,
                            "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                            "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", cikti], stdin=subprocess.PIPE)
@@ -187,7 +187,7 @@ def uret(ad, ses_yol):
             ff.stdin.write(veri)
             if i == int(4.9 * FPS):
                 cv2.imwrite(f"{klasor}/annea_reel_{ad}.jpg", cv2.cvtColor(np.frombuffer(veri, np.uint8).reshape(K.H, K.W, 3), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
-    ff.stdin.close(); ff.wait(); print(f"{cikti}  {n} kare, {time.time() - t0:.0f} sn", flush=True)
+    ff.stdin.close(); ff.wait(); os.replace(cikti, son_ad); cikti = son_ad; print(f"{cikti}  {n} kare, {time.time() - t0:.0f} sn", flush=True)
 
 
 if __name__ == "__main__":
