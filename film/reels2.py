@@ -14,6 +14,7 @@ import ortak as O
 sys.path.insert(0, f"{O.KOK}/ses")
 import zaman as Z
 
+import os
 FPS = 60
 VO0 = 0.40                    # seslendirmenin ilk sesi
 KAPANIS_TF = 30.72            # filmin kapanışı bu andan alınır
@@ -733,7 +734,11 @@ def ses_kur(ad):
     muzik = kes(mz, 0) * np.cos(ww * np.pi / 2) + np.roll(kes(mz, max(son0, 0)), int(max(-son0, 0) * sr), 0) * np.sin(ww * np.pi / 2)
     if YENI_MUZIK:                                              # özgün reels melodisi: kapanış ölçü başına denk gelir
         import muzik_reel as MR
-        yeni = MR.uret(SURE, g0, sr, sakin=ad in ("gece", "gece2")); muzik = yeni * (np.sqrt((kes(mz, 0)[:int(g0 * sr)] ** 2).mean()) / np.sqrt((yeni[:int(g0 * sr)] ** 2).mean()))
+        stil = os.environ.get("ANNEA_MUZIK", "")                  # boş: kendi melodimiz; vals/pop/ninni: Yine Bir Gülnihal düzenlemeleri
+        if stil:
+            import muzik_gulnihal as MG; yeni = MG.uret(SURE, g0, sr, stil)
+        else: yeni = MR.uret(SURE, g0, sr, sakin=ad in ("gece", "gece2"))
+        yeni = yeni; muzik = yeni * (np.sqrt((kes(mz, 0)[:int(g0 * sr)] ** 2).mean()) / np.sqrt((yeni[:int(g0 * sr)] ** 2).mean()))
     efekt = np.zeros((N, 2), np.float32)
     def dogal(ad, tepe):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O.KOK}/ses/dogal/{ad}.mp3", "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"], capture_output=True, check=True)
