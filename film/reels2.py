@@ -23,6 +23,9 @@ KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOY
 
 
 def plan(ad):
+    if ad in ELLE:                                           # seslendirme yok: olay anları elle
+        sure, an = ELLE[ad]; w = [an.get(i, 99.0) for i in range(30)]; g0 = round(sure * FPS) / FPS
+        return dict(ad=ad, w=w, gecis=(g0, g0 + 0.30), sure=g0 + (Z.SURE - KAPANIS_TF) + 0.85)
     d = json.load(open(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.json"))
     w = [VO0 + k[1] for k in d["kelimeler"]]
     g0 = round((VO0 + d["sure"] + 0.45) * FPS) / FPS
@@ -107,23 +110,29 @@ def _gece_zemin(K):
 GECE_EV = [(110, 190, 170, 0), (300, 170, 215, 1), (490, 200, 180, 2), (680, 180, 225, 3), (860, 190, 190, 4), (1030, 170, 170, 5)]   # cx, w, h, sıra
 GECE_CEVAP = [("Elif", "Ben! Kızım da ayakta.", "a"), ("Zeynep", "Buradayım, çay demledim.", "b"), ("Merve", "Biz de. Geçecek, az kaldı.", "d")]
 
-def s_gece(t, w, K):
-    tv = _gece_zemin(K); AY = (248, 240, 226)
+GECE_V = {
+    "gece": dict(gun="Salı gecesi", saat="03:07", a1="Bebek uyumuyor…", a2="ben de.", b1="Meğer sokağın yarısı", b2="ayaktaymış.", soru="Uyanık olan var mı?", cevap=GECE_CEVAP),
+    "gece2": dict(gun="Perşembe gecesi", saat="04:12", a1="Diş çıkarıyor…", a2="uyku yok.", b1="Gece dörtte bile", b2="cevap veren var.", soru="Diş için ne yaptınız?",
+                  cevap=[("Selin", "Soğuk diş kaşıyıcı işe yaradı.", "e"), ("Ayşe", "Bizde de bu hafta. Dayan!", "c"), ("Elif", "Kucakta yürümek mucize.", "a")]),
+}
+
+def s_gece(t, w, K, v="gece"):
+    V = GECE_V[v]; tv = _gece_zemin(K); AY = (248, 240, 226)
     for x, y, r, f in _GECE["y"]: O.daire(tv, x, y, r, AY, 0.28 + 0.24 * np.sin(t * 1.7 + f))
     O.daire(tv, 850, 310, 62, AY, 0.95); O.daire(tv, 878, 292, 54, (34, 30, 54), 1.0)
-    O.yaz(tv, "Salı gecesi", 540, 330, "nunito", 40, AY, 600, 0.55 * gir(t, 0.0, 0.3) + 0.0, "orta")
-    O.yaz(tv, "03:07", 540, 590, "serif", 260, AY, alfa=1.0, hiza="orta")
+    O.yaz(tv, V["gun"], 540, 330, "nunito", 40, AY, 600, 0.55 * gir(t, 0.0, 0.3) + 0.0, "orta")
+    O.yaz(tv, V["saat"], 540, 590, "serif", 260, AY, alfa=1.0, hiza="orta")
     s1 = w[17] - 0.12
-    yazG(tv, "Bebek uyumuyor…", 540, 690, t, w[3], "nunito", 50, AY, "orta", 600, son=s1)
-    yazG(tv, "ben de.", 540, 760, t, w[5], "nunito", 50, (255, 190, 200), "orta", 700, son=s1)
-    yazG(tv, "Meğer sokağın yarısı", 540, 690, t, w[17], "serif", 66, AY, "orta")
-    yazG(tv, "ayaktaymış.", 540, 772, t, w[19], "serif", 66, (255, 190, 200), "orta")
+    yazG(tv, V["a1"], 540, 690, t, w[3], "nunito", 50, AY, "orta", 600, son=s1)
+    yazG(tv, V["a2"], 540, 760, t, w[5], "nunito", 50, (255, 190, 200), "orta", 700, son=s1)
+    yazG(tv, V["b1"], 540, 690, t, w[17], "serif", 66, AY, "orta")
+    yazG(tv, V["b2"], 540, 772, t, w[19], "serif", 66, (255, 190, 200), "orta")
     # benim mesajım: harf harf yazılır
-    soru = "Uyanık olan var mı?"; n = int(round(len(soru) * O.ara(t, w[9] - 0.05, w[12] + 0.25)))
+    soru = V["soru"]; n = int(round(len(soru) * O.ara(t, w[9] - 0.05, w[12] + 0.25)))
     a = gir(t, w[7]); 
     if a > 0.01: balon(tv, [soru[:n] if n else "…"], 1000, 850 + 30 * (1 - zip_(t, w[7])), a, sag=True, renk=PEMBE, boyut=46)
     yanan = {2: 0.0}
-    for i, (ad, m, tip) in enumerate(GECE_CEVAP):
+    for i, (ad, m, tip) in enumerate(V["cevap"]):
         t0 = w[13] + 0.22 * i; a = gir(t, t0)
         if a > 0.01: balon(tv, [m], 80, 985 + 146 * i + 34 * (1 - zip_(t, t0)), a, ad=ad, tip=tip)
         yanan[[0, 4, 1][i]] = t0 + 0.05
@@ -141,14 +150,20 @@ def s_gece(t, w, K):
 # ------------------------------------------------------------------ 2. liste
 LISTE = [("Bakıcı · cumartesi akşamı", "Elif önerdi · 2 sokak ötede", "a"), ("Ev temizliği", "Zeynep'in güvendiği biri", "b"), ("Doğum günü pastası", "Selin yapıyor, komşu fiyatına", "e")]
 
-def s_liste(t, w, K):
-    tv = O.zemin(t, K); y0 = 300 + 60 * (1 - O.cik(O.ara(t, -0.2, 0.35)))
+LISTE_V = {
+    "liste": dict(madde=LISTE, eski="Eskiden: 3 iş için 3 gün arardım.", balon=["Bakıcı, temizlik, pasta…", "Bildiğiniz var mı?"]),
+    "liste2": dict(madde=[("Kreş araştırması", "Zeynep'in oğlu orada, anlatıyor", "b"), ("Çocuk doktoru", "Elif'in üç yıldır gittiği doktor", "a"), ("Parkta oyun arkadaşı", "Selin'ler cumartesi orada", "e")],
+                   eski="Eskiden: forum forum gezerdim.", balon=["Kreş, doktor, oyun arkadaşı…", "Bildiğiniz var mı?"]),
+}
+
+def s_liste(t, w, K, v="liste"):
+    V = LISTE_V[v]; tv = O.zemin(t, K); y0 = 300 + 60 * (1 - O.cik(O.ara(t, -0.2, 0.35)))
     kart(tv, 100, y0, 980, y0 + 800, 44)
     O.yaz(tv, "Bu hafta", 164, y0 + 136, "serif", 96, O.METIN)
     O.yaz(tv, "3 iş", 916, y0 + 130, "nunito", 40, GRI, 700, 1.0, "sag")
     O.kutu(tv, 164, y0 + 176, 916, y0 + 180, 2, O.CIZGI_GRI)
     tC = w[22] + 0.45
-    for i, (m, alt, tip) in enumerate(LISTE):
+    for i, (m, alt, tip) in enumerate(V["madde"]):
         ti = [w[2], w[4], w[8]][i]; a = gir(t, ti); y = y0 + 300 + 186 * i
         if a < 0.01: continue
         tc = tC + 0.32 * i; c = zip_(t, tc, 0.4) if t >= tc else 0.0
@@ -160,9 +175,9 @@ def s_liste(t, w, K):
         if c > 0:
             O.yaz(tv, alt, 262, y + 56, "nunito", 34, MINT_K, 700, gir(t, tc + 0.08))
             O.yapistir(tv, O.avatar(84, tip), 900, y + 10, min(1, c), olcek=c)
-    yazG(tv, "Eskiden: 3 iş için 3 gün arardım.", 540, 1220, t, w[11], "nunito", 46, GRI, "orta", 600, son=w[17] - 0.1)
+    yazG(tv, V["eski"], 540, 1220, t, w[11], "nunito", 46, GRI, "orta", 600, son=w[17] - 0.1)
     a = gir(t, w[19])
-    if a > 0.01: balon(tv, ["Bakıcı, temizlik, pasta…", "Bildiğiniz var mı?"], 980, 1150 + 34 * (1 - zip_(t, w[19])), a, sag=True, renk=PEMBE, boyut=44)
+    if a > 0.01: balon(tv, V["balon"], 980, 1150 + 34 * (1 - zip_(t, w[19])), a, sag=True, renk=PEMBE, boyut=44)
     k = ortali(tv, [("Akşama liste ", O.METIN), ("bitti.", KOYU)], 540, 1470, t, w[24], boyut=92)
     alt_cizgi(tv, k[1][0], k[1][1], 1496, O.cik(O.ara(t, w[25], w[25] + 0.45)))
     return tv
@@ -245,12 +260,33 @@ def _tulum(n=420):
         _TUL[n] = (cv2.resize(k, (n, n), interpolation=cv2.INTER_AREA), P / u)
     return _TUL[n]
 
+def _araba(n=420):
+    if ("a", n) not in _TUL:
+        S = 3; u = n * S / 100; k = np.zeros((n * S, n * S, 4), np.uint8); KOYUG = (96, 78, 70)
+        O.cizgi_ince(k, [(30 * u, 66 * u), (34 * u, 86 * u)], KOYUG, 2.6 * u); O.cizgi_ince(k, [(68 * u, 66 * u), (70 * u, 86 * u)], KOYUG, 2.6 * u)
+        O.cizgi_ince(k, [(30 * u, 66 * u), (70 * u, 86 * u)], KOYUG, 2.0 * u); O.cizgi_ince(k, [(68 * u, 66 * u), (34 * u, 86 * u)], KOYUG, 2.0 * u)
+        a = np.linspace(0, np.pi, 40); sepet = np.stack([(50 + 32 * np.cos(a)) * u, (48 + 24 * np.sin(a)) * u], 1)
+        O.cokgen(k, sepet, MINT)
+        O.kutu(k, 18 * u, 45 * u, 82 * u, 51 * u, 3 * u, (252, 245, 236))
+        a = np.linspace(np.pi, 1.62 * np.pi, 30); tente = np.concatenate([[(50 * u, 46 * u)], np.stack([(50 + 32 * np.cos(a)) * u, (46 + 32 * np.sin(a)) * u], 1)])
+        O.cokgen(k, tente, PEMBE)
+        for q in (1.2, 1.42): O.cizgi_ince(k, [(50 * u, 46 * u), ((50 + 32 * np.cos(q * np.pi)) * u, (46 + 32 * np.sin(q * np.pi)) * u)], (252, 245, 236), 1.4 * u)
+        O.cizgi_ince(k, [(80 * u, 46 * u), (93 * u, 22 * u), (86 * u, 20 * u)], KOYUG, 2.8 * u)
+        for x in (34, 70):
+            O.daire(k, x * u, 88 * u, 9 * u, KOYUG); O.daire(k, x * u, 88 * u, 3.6 * u, (252, 245, 236))
+        P = np.array([(18, 14), (52, 12), (94, 20), (84, 48), (80, 78), (80, 97), (24, 97), (20, 72), (16, 44)], np.float32)
+        _TUL[("a", n)] = (cv2.resize(k, (n, n), interpolation=cv2.INTER_AREA), P)
+    return _TUL[("a", n)]
+
+TUL_V = {"tulum": dict(nesne=_tulum, b1="1 tulum,", b2="3 bebek.", s1="Bizim mahallede hiçbir şey", s2="dolapta beklemiyor."),
+         "araba": dict(nesne=_araba, b1="1 bebek arabası,", b2="3 bebek.", s1="Bizim mahallede hiçbir şey", s2="balkonda beklemiyor.")}
+
 TUL_EV = [(230, 230, 210, (253, 227, 216), O.YAVRUAGZI, "Defne"), (540, 250, 240, (223, 244, 235), O.NIL, "Can"), (850, 230, 200, (253, 241, 216), O.BAL, "Biz"), (1190, 240, 230, (238, 232, 250), O.LAVANTA, "Sıradaki bebek")]
 
-def s_tulum(t, w, K):
-    tv = O.zemin(t, K); GY = 1270
-    O.yaz(tv, "1 tulum,", 540, 400, "serif", 120, O.METIN, hiza="orta")
-    yazG(tv, "3 bebek.", 540, 530, t, w[2], "serif", 120, KOYU, "orta")
+def s_tulum(t, w, K, v="tulum"):
+    V = TUL_V[v]; tv = O.zemin(t, K); GY = 1270
+    O.yaz(tv, V["b1"], 540, 400, "serif", 120 if v == "tulum" else 104, O.METIN, hiza="orta")
+    yazG(tv, V["b2"], 540, 530, t, w[2], "serif", 120, KOYU, "orta")
     ox = 300 * O.yumusak(O.ara(t, w[13], w[18] + 0.2))
     O.kutu(tv, -10, GY, K.W + 10, GY + 6, 2, (226, 212, 198))
     ust = lambda i: (TUL_EV[i][0], GY - TUL_EV[i][2] - TUL_EV[i][1] * 0.42 - 96)     # tulumun evin üstündeki yeri
@@ -274,7 +310,7 @@ def s_tulum(t, w, K):
         if u[i] > 0.01: O.cizgi(tv, O.yol_parca(yol[i], 0, u[i]) - (ox, 0), 9, 1.0 if i < 2 else 0.9, PEMBE, 0.6)
     if u[2] > 0.98: O.pin(tv, ust(3)[0] - ox, ust(3)[1] + 30, 84 * zip_(t, w[18] + 0.15), MINT, delik=O.KREM)
     # tulum: ortada büyük başlar, evlere iner
-    hare, P = _tulum()
+    hare, P = V["nesne"]()
     p0 = np.array([540, 790.0]); s0 = 0.74
     a0 = O.yumusak(O.ara(t, D[0], D[0] + 0.5))
     pos = p0 + (np.array(ust(0)) - p0) * a0 + (0, -80 * np.sin(np.pi * a0)); s = s0 + (0.40 - s0) * a0
@@ -285,8 +321,8 @@ def s_tulum(t, w, K):
     G = (P - 50) * 4.2 * s + pos + (10, 16)
     O.cokgen(tv, G, (110, 70, 45), 0.20, bulanik=12)
     O.yapistir(tv, hare, pos[0], pos[1], 1.0, olcek=s, aci=aci)
-    yazG(tv, "Bizim mahallede hiçbir şey", 540, 1500, t, w[19], "serif", 72, O.METIN, "orta")
-    yazG(tv, "dolapta beklemiyor.", 540, 1590, t, w[23], "serif", 72, KOYU, "orta")
+    yazG(tv, V["s1"], 540, 1500, t, w[19], "serif", 72, O.METIN, "orta")
+    yazG(tv, V["s2"], 540, 1590, t, w[23], "serif", 72, KOYU, "orta")
     return tv
 
 
@@ -377,11 +413,117 @@ def s_soz(t, w, K):
     return tv
 
 
-SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz}
+# ------------------------------------------------------------------ 7. talep: "Bakıcı talep et" düğmesi
+TALEP_ONERI = [("Elif", "a", "Ayten Hanım'ı öneririm,", "iki yıldır bizde."), ("Zeynep", "b", "Kızımın bakıcısı", "cumartesi boş."), ("Selin", "e", "Yeğenim çocuk gelişimi", "okuyor, güvenirim.")]
+
+def s_talep(t, w, K):
+    tv = O.zemin(t, K); cx = 540; T1 = 4.25
+    O.yaz(tv, "Cumartesi akşamı", cx, 380, "serif", 92, O.METIN, alfa=cik(t, T1), hiza="orta")
+    yazG(tv, "bakıcı mı lazım?", cx, 488, t, 0.35, "serif", 92, KOYU, "orta", son=T1)
+    yazG(tv, "12 dakikada", cx, 380, t, T1 + 0.1, "serif", 92, O.METIN, "orta")
+    yazG(tv, "3 komşu önerisi.", cx, 488, t, T1 + 0.45, "serif", 92, MINT_K, "orta")
+    a = cik(t, T1 + 0.1, 0.3)
+    if a > 0.01:                                                   # talep formu
+        y0 = 610 + 50 * (1 - O.cik(O.ara(t, -0.2, 0.4))) - 60 * (1 - a)
+        kart(tv, 100, y0, 980, y0 + 780, 46, O.BEYAZ, a)
+        O.yaz(tv, "Bakıcı talebi", 160, y0 + 96, "nunito", 50, O.METIN, 800, a)
+        for i, (et, deger, t0) in enumerate([("Ne zaman", "Cumartesi · 19.00–23.00", 0.9), ("Kimin için", "Defne · 14 aylık", 1.6), ("Nerede", "Evimizde · Beşiktaş", 2.3)]):
+            y = y0 + 190 + 150 * i
+            O.yaz(tv, et, 160, y, "nunito", 32, GRI, 700, a)
+            O.kutu(tv, 160, y + 22, 920, y + 102, 22, (248, 242, 236), a)
+            d = gir(t, t0)
+            if d > 0.01: O.yaz(tv, deger, 190 + 16 * (1 - zip_(t, t0)), y + 76, "nunito", 40, O.METIN, 700, a * d)
+        TD = 3.45; bas = t >= TD; nb = 1 + 0.03 * np.sin(t * 6) * (0 if bas else 1) - 0.05 * np.exp(-max(0, t - TD) * 14) * bas
+        bw, bh = 380 * nb, 52 * nb; by = y0 + 690
+        renk = MINT if t > TD + 0.12 else PEMBE
+        O.golge(tv, cx - bw, by - bh, cx + bw, by + bh, 52, bulanik=22, alfa=0.2 * a, dy=10, renk=(150, 70, 80))
+        O.kutu(tv, cx - bw, by - bh, cx + bw, by + bh, 52, renk, a)
+        O.yaz(tv, "Talebin mahallende" if t > TD + 0.12 else "Bakıcı talep et", cx, by + 16, "nunito", 46, O.METIN, 800, a, "orta")
+        if bas:
+            for k in range(2): O.halka(tv, cx, by, 60 + 420 * O.cik(O.ara(t, TD + 0.1 * k, TD + 0.7 + 0.1 * k)), 0.5 * (1 - O.ara(t, TD + 0.1 * k, TD + 0.7 + 0.1 * k)) * a, PEMBE, 6)
+    for i, (ad, tip, s1, s2) in enumerate(TALEP_ONERI):             # komşu önerileri
+        t0 = T1 + 0.5 + 0.38 * i; a = gir(t, t0)
+        if a < 0.01: continue
+        y0 = 620 + 250 * i + 44 * (1 - zip_(t, t0))
+        kart(tv, 100, y0, 980, y0 + 220, 40, O.BEYAZ, a)
+        O.yapistir(tv, O.avatar(110, tip), 186, y0 + 110, a)
+        O.yaz(tv, ad, 270, y0 + 66, "nunito", 40, O.METIN, 800, a)
+        en = O.yazi_olcu(ad, "nunito", 40, 800)[0]
+        O.kutu(tv, 290 + en, y0 + 30, 290 + en + 264, y0 + 76, 23, O.NIL_ACIK, a); O.yaz(tv, "Doğrulanmış anne", 290 + en + 132, y0 + 64, "nunito", 27, MINT_K, 800, a, "orta")
+        O.yaz(tv, s1, 270, y0 + 124, "nunito", 38, O.METIN, 600, a); O.yaz(tv, s2, 270, y0 + 172, "nunito", 38, O.METIN, 600, a)
+        O.yaz(tv, "2 sokak", 940, y0 + 64, "nunito", 28, GRI, 700, a, "sag")
+    yazG(tv, "Yabancı ilanı değil,", cx, 1470, t, 7.3, "serif", 80, O.METIN, "orta")
+    k = O.yazi_olcu("komşu önerisi.", "serif", 80)[0]
+    yazG(tv, "komşu önerisi.", cx, 1566, t, 7.8, "serif", 80, KOYU, "orta")
+    alt_cizgi(tv, cx - k / 2, cx + k / 2, 1592, O.cik(O.ara(t, 8.1, 8.55)))
+    return tv
+
+
+# ------------------------------------------------------------------ 8. grup: sana göre grup
+GURULTU = ["Satılık: az kullanılmış koltuk takımı", "Günaydın, hayırlı cumalar", "Bu mesajı 10 kişiye gönderin!!", "İndirim kodu isteyen yazsın", "Beni bu gruba kim ekledi?",
+           "Kombi tamircisi bilen var mı?", "Kiralık 2+1, sahibinden", "Hayırlı akşamlar", "Kampanya son gün!!!", "Günaydın"]
+
+def s_grup(t, w, K):
+    tv = O.zemin(t, K); cx = 540; T1 = 3.7
+    O.yaz(tv, "248 okunmamış mesaj.", cx, 380, "serif", 88, O.METIN, alfa=cik(t, T1), hiza="orta")
+    yazG(tv, "Hiçbiri seninle ilgili değil.", cx, 482, t, 1.9, "serif", 70, KOYU, "orta", son=T1)
+    a = cik(t, T1, 0.35)
+    if a > 0.01:                                                   # kalabalık, alakasız grup
+        dx = -260 * (1 - a) ** 2
+        kart(tv, 100 + dx, 580, 980 + dx, 1500, 44, (240, 236, 232), a, 0.12)
+        O.kutu(tv, 100 + dx, 580, 980 + dx, 700, 44, (226, 221, 216), a)
+        O.yaz(tv, "Anneler grubu", 150 + dx, 656, "nunito", 42, (110, 100, 94), 800, a)
+        O.yaz(tv, "743 kişi", 950 + dx, 656, "nunito", 32, GRI, 700, a, "sag")
+        n = (t - 0.25) / 0.30                                      # 0,30 sn'de bir yeni mesaj; liste yukarı kayar
+        for i, m in enumerate(GURULTU):
+            if n < i: break
+            y = 1400 - (min(n, len(GURULTU) - 0.001) - i) * 104 - 20 * (1 - zip_(t, 0.25 + 0.30 * i, 0.3))
+            if y < 720: continue
+            g = min(1, (y - 700) / 60); sag = i % 3 == 2
+            en = O.yazi_olcu(m, "nunito", 34, 600)[0] + 56
+            x0 = (940 - en if sag else 140) + dx + 6 * np.sin(t * 9 + i)
+            O.kutu(tv, x0, y - 62, x0 + en, y + 16, 26, (255, 255, 255) if not sag else (228, 224, 220), a * g)
+            O.yaz(tv, m, x0 + 28, y - 10, "nunito", 34, (120, 110, 104), 600, a * g)
+        say = int(min(248, 60 + 190 * O.ara(t, 0.2, 3.2)))
+        O.daire(tv, 940 + dx, 592, 46 + 4 * np.sin(t * 12), (226, 84, 84), a); O.yaz(tv, str(say), 940 + dx, 606, "nunito", 36, O.BEYAZ, 800, a, "orta")
+    yazG(tv, "Annea'da grubun", cx, 380, t, T1 + 0.15, "serif", 92, O.METIN, "orta")
+    yazG(tv, "sana göre.", cx, 488, t, T1 + 0.5, "serif", 92, KOYU, "orta")
+    x = 100
+    for i, (m, r) in enumerate([("Beşiktaş", O.YAVRUAGZI_ACIK), ("0–6 ay", O.NIL_ACIK), ("Uyku", (253, 241, 216)), ("Emzirme", (238, 232, 250))]):   # eşleşme etiketleri
+        t0 = T1 + 0.8 + 0.28 * i; a = gir(t, t0); en = O.yazi_olcu(m, "nunito", 40, 800)[0] + 64
+        if a > 0.01:
+            y = 610 + 24 * (1 - zip_(t, t0)); kart(tv, x, y, x + en, y + 84, 42, r, a, 0.10); O.yaz(tv, m, x + en / 2, y + 58, "nunito", 40, O.METIN, 800, a, "orta")
+        x += en + 18
+    T2 = T1 + 2.0; a = gir(t, T2)
+    if a > 0.01:                                                   # doğru grup
+        y0 = 750 + 46 * (1 - zip_(t, T2))
+        kart(tv, 100, y0, 980, y0 + 700, 46, O.BEYAZ, a)
+        O.yaz(tv, "Beşiktaş · 0–6 ay anneleri", 150, y0 + 90, "nunito", 46, O.METIN, 800, a)
+        for k, tip in enumerate("abed"): O.yapistir(tv, O.avatar(72, tip), 186 + 54 * k, y0 + 164, a)
+        O.yaz(tv, "128 anne · hepsi doğrulanmış", 420, y0 + 178, "nunito", 34, MINT_K, 700, a)
+        O.kutu(tv, 150, y0 + 226, 930, y0 + 229, 1, O.CIZGI_GRI, a)
+        for k, (ad, tip, m) in enumerate([("Elif", "a", "Gece uykusu için ne yaptınız?"), ("Zeynep", "b", "Yarın 10.30 parkta buluşuyoruz."), ("Selin", "e", "Emzirme yastığım boşta, isteyen?")]):
+            t0 = T2 + 0.5 + 0.4 * k; b = gir(t, t0)
+            if b > 0.01: balon(tv, [m], 140, y0 + 256 + 142 * k + 28 * (1 - zip_(t, t0)), a * b, ad=ad, tip=tip, renk=(250, 246, 242), boyut=38)
+    yazG(tv, "Alakasız tek mesaj yok.", cx, 1560, t, T2 + 1.9, "serif", 78, O.METIN, "orta")
+    return tv
+
+
+SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz,
+         "araba": lambda t, w, K: s_tulum(t, w, K, "araba"), "gece2": lambda t, w, K: s_gece(t, w, K, "gece2"), "liste2": lambda t, w, K: s_liste(t, w, K, "liste2"),
+         "talep": s_talep, "grup": s_grup}
+# Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
+ELLE = {
+    "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
+    "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
+    "liste2": (9.8, {2: 0.5, 4: 1.1, 8: 1.7, 11: 2.6, 17: 4.2, 19: 4.3, 22: 5.3, 23: 7.0, 24: 7.3, 25: 7.6}),
+    "talep": (10.0, {}), "grup": (10.2, {}),
+}
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
 ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
-         "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
+         "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
+         "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
     "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
@@ -389,6 +531,11 @@ EFEKT = {
     "tulum": lambda w: [(w[5] - 0.05, "kumas", 1.0, -0.3), (w[8], "kumas", 0.9, 0), (w[10], "kumas", 0.9, 0.3)],
     "kahve": lambda w: [(w[8] + 0.1, "fincan", 0.8, 0)] + [(w[14] + 0.13 * i, "fincan", 0.45, float(np.cos(i))) for i in (0, 3, 6)] + [(w[20] + 0.1, "kahkaha", 0.8, 0)],
     "soz": lambda w: [],
+    "araba": lambda w: [(w[5] - 0.05, "kumas", 0.8, -0.3), (w[8], "kumas", 0.7, 0), (w[10], "kumas", 0.7, 0.3)],
+    "gece2": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
+    "liste2": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
+    "talep": lambda w: [(0.9, "dokunus", 0.3, -0.2), (1.6, "dokunus", 0.3, -0.2), (2.3, "dokunus", 0.3, -0.2), (3.45, "dokunus", 0.7, 0)] + [(4.75 + 0.38 * i, "kalem", 0.6, 0) for i in range(3)],
+    "grup": lambda w: [(0.25 + 0.30 * i, "dokunus", 0.3, float(np.sin(i * 2.1))) for i in range(10)] + [(6.2 + 0.4 * i, "dokunus", 0.4, -0.2) for i in range(3)],
 }
 
 
@@ -440,7 +587,7 @@ def ses_kur(ad):
     def oku(yol):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
     olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
-    parcalar = [(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.wav"), VO0)] + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
+    parcalar = ([(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.wav"), VO0)] if ad in SECIM else []) + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
     for x, an in parcalar:
         x = x * 10 ** ((-16 - olcer.integrated_loudness(np.pad(x, (0, max(0, int(0.5 * sr) - len(x)))))) / 20)
         i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x
