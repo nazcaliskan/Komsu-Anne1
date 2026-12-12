@@ -22,7 +22,7 @@ SECIM = {"gece": 41, "liste": 42, "bakici": 36, "tulum": 32, "kahve": 41, "soz":
 IMZA = f"{O.KOK}/ses/vo_r2/imza_60s.wav"
 YENI_MUZIK = True
 MUZIK_STIL = {"gece": "ninni", "gece2": "ninni", "soz": "ninni", "eczane": "ninni", "ilkhafta": "vals",                       # sakin reels'ler
-              "tanidik": "pop", "ekran": "pop", "grup": "pop", "liste": "pop", "liste2": "pop"}   # kalanlar: vals
+              "tanidik": "pop", "p06": "pop", "ekran": "pop", "grup": "pop", "liste": "pop", "liste2": "pop"}   # kalanlar: vals
 KOYU, PEMBE, MINT, MINT_K, GRI = O.YAVRUAGZI_KOYU, O.YAVRUAGZI, O.NIL, O.NIL_KOYU, (150, 136, 126)
 
 
@@ -740,6 +740,7 @@ SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum,
          "ilkhafta": s_ilkhafta, "eczane": s_eczane}
 # Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
 ELLE = {
+    "ptalep": (10.3, {}), "ptemizlik": (10.3, {}), "p06": (10.4, {}),          # pudra görünümlü reels (film/pudra_reels.py)
     "puset": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
@@ -748,11 +749,13 @@ ELLE = {
 }
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
-ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
+ORTAM = {"ptalep": lambda w: [("ev_ortam", 0.0, 0.8)], "ptemizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "p06": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 5.4, 0.7)],
+         "gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
          "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "puset": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
          "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "talepweb": lambda w: [("ev_ortam", 0.0, 0.8)], "temizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "usta": lambda w: [("ev_ortam", 0.0, 0.8)],
          "ilkhafta": lambda w: [("ev_ortam", 0.0, 0.8)], "eczane": lambda w: [("gece_ortam", 0.0, 1.0)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
+    "ptalep": lambda w: [(5.08, "dokunus", 0.7, 0)], "ptemizlik": lambda w: [(5.08, "dokunus", 0.7, 0)], "p06": lambda w: [],
     "gece": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
     "bakici": lambda w: [(w[7], "dokunus", 0.5, 0)],
