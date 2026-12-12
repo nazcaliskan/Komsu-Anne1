@@ -283,26 +283,27 @@ def _araba(n=420):
     return _TUL[("a", n)]
 
 TUL_V = {"tulum": dict(nesne=_tulum, b1="1 tulum,", b2="3 bebek.", s1="Bizim mahallede hiçbir şey", s2="dolapta beklemiyor."),
-         "araba": dict(nesne=_araba, b1="1 bebek arabası,", b2="3 bebek.", s1="Bizim mahallede hiçbir şey", s2="balkonda beklemiyor.")}
+         "araba": dict(nesne=_araba, b1="1 bebek arabası,", b2="3 bebek.", s1="Bizim mahallede hiçbir şey", s2="balkonda beklemiyor."),
+         "puset": dict(nesne=_araba, b1="Bu puset", b2="4 bebek büyüttü.", s1="Küçülen eşya beklemez,", s2="bir sokak öteye gider.", p=104, ev=["Defne", "Can", "Ela", "Sıra bizde"], biz=3)}
 
 TUL_EV = [(230, 230, 210, (253, 227, 216), O.YAVRUAGZI, "Defne"), (540, 250, 240, (223, 244, 235), O.NIL, "Can"), (850, 230, 200, (253, 241, 216), O.BAL, "Biz"), (1190, 240, 230, (238, 232, 250), O.LAVANTA, "Sıradaki bebek")]
 
 def s_tulum(t, w, K, v="tulum"):
     V = TUL_V[v]; tv = O.zemin(t, K); GY = 1270
-    O.yaz(tv, V["b1"], 540, 400, "serif", 120 if v == "tulum" else 104, O.METIN, hiza="orta")
-    yazG(tv, V["b2"], 540, 530, t, w[2], "serif", 120, KOYU, "orta")
+    O.yaz(tv, V["b1"], 540, 400, "serif", 120 if v == "tulum" else 104, O.METIN, hiza="orta"); EVAD = V.get("ev")
+    yazG(tv, V["b2"], 540, 530, t, w[2], "serif", V.get("p", 120), KOYU, "orta")
     ox = 300 * O.yumusak(O.ara(t, w[13], w[18] + 0.2))
     O.kutu(tv, -10, GY, K.W + 10, GY + 6, 2, (226, 212, 198))
     ust = lambda i: (TUL_EV[i][0], GY - TUL_EV[i][2] - TUL_EV[i][1] * 0.42 - 96)     # tulumun evin üstündeki yeri
     D = [w[5] - 0.05, w[8], w[10]]                                                   # iniş anları başlangıcı
     for i, (cx, ew, eh, gv, ct, ad) in enumerate(TUL_EV):
-        x = cx - ox
+        x = cx - ox; ad = EVAD[i] if EVAD else ad
         ev(tv, x, GY, ew, eh, gv, ct, 1.0, ((255, 250, 240), 1.0, 0.0), kapi=tuple(int(v * 0.86) for v in ct))
         ti = D[i] + 0.45 if i < 3 else w[17]
         a = gir(t, ti)
         if a > 0.01:
             en = O.yazi_olcu(ad, "nunito", 38, 800)[0] + 56; yy = GY + 40 + 20 * (1 - zip_(t, ti))
-            kart(tv, x - en / 2, yy, x + en / 2, yy + 68, 34, PEMBE if i == 2 else O.BEYAZ, a, 0.12)
+            kart(tv, x - en / 2, yy, x + en / 2, yy + 68, 34, PEMBE if i == V.get("biz", 2) else O.BEYAZ, a, 0.12)
             O.yaz(tv, ad, x, yy + 48, "nunito", 38, O.METIN, 800, a, "orta")
     # çizginin yolu: evden eve kemerler
     yol = []
@@ -734,11 +735,12 @@ def s_eczane(t, w, K):
 
 
 SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum, "kahve": s_kahve, "soz": s_soz,
-         "araba": lambda t, w, K: s_tulum(t, w, K, "araba"), "gece2": lambda t, w, K: s_gece(t, w, K, "gece2"), "liste2": lambda t, w, K: s_liste(t, w, K, "liste2"),
+         "araba": lambda t, w, K: s_tulum(t, w, K, "araba"), "puset": lambda t, w, K: s_tulum(t, w, K, "puset"), "gece2": lambda t, w, K: s_gece(t, w, K, "gece2"), "liste2": lambda t, w, K: s_liste(t, w, K, "liste2"),
          "talep": s_talep, "grup": s_grup, "ekran": s_ekran, "tanidik": s_tanidik, "talepweb": s_talepweb, "temizlik": lambda t, w, K: s_talepweb(t, w, K, "temizlik"), "usta": lambda t, w, K: s_talepweb(t, w, K, "usta"),
          "ilkhafta": s_ilkhafta, "eczane": s_eczane}
 # Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
 ELLE = {
+    "puset": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
     "liste2": (9.8, {2: 0.5, 4: 1.1, 8: 1.7, 11: 2.6, 17: 4.2, 19: 4.3, 22: 5.3, 23: 7.0, 24: 7.3, 25: 7.6}),
@@ -747,7 +749,7 @@ ELLE = {
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
 ORTAM = {"gece": lambda w: [("gece_ortam", 0.0, 1.0)], "liste": lambda w: [("ev_ortam", 0.0, 0.8)], "bakici": lambda w: [("ev_ortam", 0.0, 0.8)],
-         "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
+         "tulum": lambda w: [("ev_ortam", 0.0, 0.8)], "araba": lambda w: [("ev_ortam", 0.0, 0.8)], "puset": lambda w: [("ev_ortam", 0.0, 0.8)], "gece2": lambda w: [("gece_ortam", 0.0, 1.0)], "liste2": lambda w: [("ev_ortam", 0.0, 0.8)],
          "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "talepweb": lambda w: [("ev_ortam", 0.0, 0.8)], "temizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "usta": lambda w: [("ev_ortam", 0.0, 0.8)],
          "ilkhafta": lambda w: [("ev_ortam", 0.0, 0.8)], "eczane": lambda w: [("gece_ortam", 0.0, 1.0)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
@@ -757,6 +759,7 @@ EFEKT = {
     "tulum": lambda w: [(w[5] - 0.05, "kumas", 1.0, -0.3), (w[8], "kumas", 0.9, 0), (w[10], "kumas", 0.9, 0.3)],
     "kahve": lambda w: [(w[8] + 0.1, "fincan", 0.8, 0)] + [(w[14] + 0.13 * i, "fincan", 0.45, float(np.cos(i))) for i in (0, 3, 6)] + [(w[20] + 0.1, "kahkaha", 0.8, 0)],
     "soz": lambda w: [],
+    "puset": lambda w: [(w[5] - 0.05, "kumas", 0.8, -0.3), (w[8], "kumas", 0.7, 0), (w[10], "kumas", 0.7, 0.3)],
     "araba": lambda w: [(w[5] - 0.05, "kumas", 0.8, -0.3), (w[8], "kumas", 0.7, 0), (w[10], "kumas", 0.7, 0.3)],
     "gece2": lambda w: [(w[9] + 0.16 * i, "dokunus", 0.35, 0.3) for i in range(5)] + [(w[13] + 0.22 * i, "dokunus", 0.5, -0.3) for i in range(3)],
     "liste2": lambda w: [(w[19] + 0.05, "dokunus", 0.5, 0.3)] + [(w[22] + 0.45 + 0.32 * i, "kalem", 1.0, -0.2) for i in range(3)],
