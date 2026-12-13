@@ -7,7 +7,7 @@ Slogan: çizgi K.slogan_giris'ten girer; "Bebeğin sosyal büyüsün."ün altın
         Ekranda aynı anda en çok iki satır yazı bulunur. Sonra hepsi solar, çizgi Z.NEFES'te logo noktasında toplanır.
 Logo  : Z.LOGO_VURUS'ta çizgi resmî ikonun pembe yarısına dönüşür (dairesel maske), yeşil yarı soldan gelip
         yaslanır, "Annea" yazısı açılır. Logo katmanları yalnızca taşınır, ölçeklenir, soldurulur, maskelenir.
-Kart  : slogan, uygulamanın dört artısı (hap etiketler), "Hemen katıl" ve adres."""
+Kart  : slogan, uygulamanın dört artısı (hap etiketler), "Yakında" ve adres."""
 import json, functools
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -303,7 +303,7 @@ def _kapanis(t, K, tuval, M, s):
         a = cik(ara(p, 0, 0.5))
         golge(tuval, q[0] - bw / 2 * k, q[1] - bh / 2 * k, q[0] + bw / 2 * k, q[1] + bh / 2 * k, bh / 2 * k, bulanik=20, alfa=0.16 * a, dy=14, renk=(170, 60, 90))
         _hap(tuval, q[0], q[1], bw * k, bh * k, YAVRUAGZI_KOYU, a, golge_renk=(150, 45, 75), golge_alfa=0.30)
-        yaz(tuval, "Hemen katıl", q[0], q[1] + (16 if d else 20) * k, "karla", 48 if d else 58, BEYAZ, 700, alfa=a, hiza="orta", olcek=k)
+        yaz(tuval, "Yakında", q[0], q[1] + (16 if d else 20) * k, "karla", 48 if d else 58, BEYAZ, 700, alfa=a, hiza="orta", olcek=k)
     p = cik(ara(t, Z.KAPANIS_BUTON + 0.12, Z.KAPANIS_BUTON + 0.40))
     if p > 0:
         q = nokta(M, [(cx, yu + (1 - p) * 16)])[0]
