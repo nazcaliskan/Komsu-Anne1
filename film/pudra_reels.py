@@ -418,6 +418,27 @@ def s_sor(t, ad):
     i = 0 if t < VURUS[1][0] else (1 if t < VURUS[2][0] else 2)
     return vurus(t, ad, i)
 
+def kapak_sor(ad):
+    """Kapak (1080x1920): üst krem kanca, alt renkli cevap. Önemli her şey 4:5 kırpımın (y 285–1635) içinde."""
+    V = SOR[ad]; ust_r, alt_r = V["renk"][0], V["renk"][1]; k = Image.new("RGBA", (W, H), ust_r + (255,))
+    ImageDraw.Draw(k).rectangle((0, 960, W, H), fill=alt_r + (255,)); cizgi(k, [(0, 960), (W, 960)], KAHVE, 10)
+    koy(k, P.LOGO_UST, 90, 330); e = Y(V["etiket"], 30, KAHVE, agirlik=700, aralik=7); koy(k, e[0], W - 90 - e[1], 358)
+    y = 500
+    for m in V["b"][0]:
+        y_, bb = sigdir(m, 124); koy(k, y_[0], 84, y); y += bb * 1.06
+    y = 1010
+    for m in V["b"][1]:
+        y_, bb = sigdir(m, 124); koy(k, y_[0], 84, y); y += bb * 1.06
+    v = V["v2"]
+    if v[0] == "dugme":
+        e = Y(v[1], 56, ACIK, agirlik=700); hap(k, 540, 1420, e[1] / 2 + 70, 84, KAHVE); koy(k, e[0], 540 - e[1] / 2, 1420 - 0.72 * 56)
+    elif v[0] == "kisi":
+        kutu(k, 84, 1330, 996, 1530, 40, BEYAZ, golge=False); daire(k, 180, 1430, 62, PEMBE, 1.0, v[2])
+        koy(k, Y(v[1], 54, serif=True)[0], 270, 1370); koy(k, Y(v[3], 30, SOLUK, agirlik=500)[0], 272, 1448)
+    else:
+        ik = IKON["a" if alt_r == PEMBE else "p"]; im = ik.resize((220, 220 * ik.height // ik.width), Image.LANCZOS); koy(k, im, 540 - im.width / 2, 1330)
+    return k.convert("RGB")
+
 SAHNE = {"ptalep": s_talep, "ptemizlik": s_talep, "p06": s_06, "ppov": s_pov, "pfark": s_fark, "pilk3": s_ilk3, "pguven": s_guven, "ptakas": s_takas, "pbulus": s_bulus, "sinternet": s_sor, "srobot": s_sor, "silan": s_sor, "stemiz": s_sor, "sgrup": s_sor}
 
 def kare(ad, t):
