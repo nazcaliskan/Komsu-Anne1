@@ -740,7 +740,7 @@ SAHNE = {"gece": s_gece, "liste": s_liste, "bakici": s_bakici, "tulum": s_tulum,
          "ilkhafta": s_ilkhafta, "eczane": s_eczane}
 # Seslendirmesi henüz olmayan reels'ler: (gövde süresi, {kelime sırası: an}). Sahne fonksiyonları aynı sıraları kullanır.
 ELLE = {
-    "ptalep": (10.3, {}), "ptemizlik": (10.3, {}), "p06": (10.4, {}), "ppov": (10.3, {}), "pfark": (10.3, {}), "pilk3": (10.3, {}), "pguven": (10.3, {}), "ptakas": (10.3, {}), "pbulus": (10.3, {}), "sinternet": (10.3, {}), "srobot": (10.3, {}), "silan": (10.3, {}), "stemiz": (10.3, {}), "sgrup": (10.3, {}), "sbahar": (10.3, {}), "stuba": (10.3, {}), "sfulya": (10.3, {}), "skubra": (10.3, {}), "skomsu": (10.3, {}), "spelin": (10.3, {}),          # pudra görünümlü reels (film/pudra_reels.py)
+    "ptalep": (10.3, {}), "ptemizlik": (10.3, {}), "p06": (10.4, {}), "ppov": (10.3, {}), "pfark": (10.3, {}), "pilk3": (10.3, {}), "pguven": (10.3, {}), "ptakas": (10.3, {}), "pbulus": (10.3, {}), "sinternet": (10.3, {}), "srobot": (10.3, {}), "silan": (10.3, {}), "stemiz": (10.3, {}), "sgrup": (10.3, {}), "sbahar": (10.3, {}), "stuba": (10.3, {}), "sfulya": (10.3, {}), "skubra": (10.3, {}), "skomsu": (10.3, {}), "spelin": (10.3, {}), "sped1": (10.3, {}), "sped2": (10.3, {}), "sped3": (10.3, {}), "sped4": (10.3, {}),          # pudra görünümlü reels (film/pudra_reels.py)
     "puset": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "araba": (10.2, {2: 0.5, 5: 1.5, 8: 2.9, 10: 4.2, 13: 5.6, 15: 5.8, 17: 6.8, 18: 7.0, 19: 7.6, 23: 8.3}),
     "gece2": (9.6, {3: 0.7, 5: 1.5, 7: 2.5, 9: 2.8, 12: 3.7, 13: 4.6, 17: 6.3, 18: 6.6, 19: 6.9}),
@@ -749,7 +749,8 @@ ELLE = {
 }
 # Doğal sesler (ses/dogal, ElevenLabs ses efekti): sentetik tık ve çan yok.
 # ORTAM: (dosya, başlangıç, kazanç). EFEKT: (an, dosya, kazanç, pan)
-ORTAM = {"sbahar": lambda w: [("ev_ortam", 0.0, 0.6)], "stuba": lambda w: [("ev_ortam", 0.0, 0.6)], "sfulya": lambda w: [("ev_ortam", 0.0, 0.6)], "skubra": lambda w: [("ev_ortam", 0.0, 0.6)], "skomsu": lambda w: [("ev_ortam", 0.0, 0.6)], "spelin": lambda w: [("park", 0.0, 0.6)],
+ORTAM = {"sped1": lambda w: [("ev_ortam", 0.0, 0.6)], "sped2": lambda w: [("ev_ortam", 0.0, 0.6)], "sped3": lambda w: [("ev_ortam", 0.0, 0.6)], "sped4": lambda w: [("ev_ortam", 0.0, 0.6)],
+         "sbahar": lambda w: [("ev_ortam", 0.0, 0.6)], "stuba": lambda w: [("ev_ortam", 0.0, 0.6)], "sfulya": lambda w: [("ev_ortam", 0.0, 0.6)], "skubra": lambda w: [("ev_ortam", 0.0, 0.6)], "skomsu": lambda w: [("ev_ortam", 0.0, 0.6)], "spelin": lambda w: [("park", 0.0, 0.6)],
          "sinternet": lambda w: [("ev_ortam", 0.0, 0.6)], "srobot": lambda w: [("ev_ortam", 0.0, 0.6)], "silan": lambda w: [("ev_ortam", 0.0, 0.6)], "stemiz": lambda w: [("ev_ortam", 0.0, 0.6)], "sgrup": lambda w: [("ev_ortam", 0.0, 0.6)],
          "ppov": lambda w: [("ev_ortam", 0.0, 0.7)], "pfark": lambda w: [("ev_ortam", 0.0, 0.6)], "pilk3": lambda w: [("ev_ortam", 0.0, 0.6)], "pguven": lambda w: [("ev_ortam", 0.0, 0.6)], "ptakas": lambda w: [("ev_ortam", 0.0, 0.6)], "pbulus": lambda w: [("park", 0.0, 0.9)],
          "ptalep": lambda w: [("ev_ortam", 0.0, 0.8)], "ptemizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "p06": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 5.4, 0.7)],
@@ -758,6 +759,7 @@ ORTAM = {"sbahar": lambda w: [("ev_ortam", 0.0, 0.6)], "stuba": lambda w: [("ev_
          "talep": lambda w: [("ev_ortam", 0.0, 0.8)], "ekran": lambda w: [("ev_ortam", 0.0, 0.6), ("park", 3.9, 1.0)], "tanidik": lambda w: [("park", 0.0, 0.8)], "talepweb": lambda w: [("ev_ortam", 0.0, 0.8)], "temizlik": lambda w: [("ev_ortam", 0.0, 0.8)], "usta": lambda w: [("ev_ortam", 0.0, 0.8)],
          "ilkhafta": lambda w: [("ev_ortam", 0.0, 0.8)], "eczane": lambda w: [("gece_ortam", 0.0, 1.0)], "grup": lambda w: [("ev_ortam", 0.0, 0.8)], "kahve": lambda w: [("ev_ortam", 0.0, 0.7), ("park", w[13] - 0.3, 1.0)], "soz": lambda w: [("ev_ortam", 0.0, 0.6)]}
 EFEKT = {
+    "sped1": lambda w: [(3.4, "kumas", 0.5, 0), (5.15, "dokunus", 0.7, 0), (7.0, "kumas", 0.5, 0)], "sped2": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "sped3": lambda w: [(3.4, "kumas", 0.5, 0), (5.15, "dokunus", 0.7, 0), (7.0, "kumas", 0.5, 0)], "sped4": lambda w: [(3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)],
     "sbahar": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "stuba": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "sfulya": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "skubra": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "skomsu": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "spelin": lambda w: [(3.4, "kumas", 0.5, 0), (5.1, "dokunus", 0.7, 0), (7.0, "kumas", 0.5, 0)],
     "sinternet": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)], "srobot": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (7.0, "kumas", 0.5, 0)],
     "silan": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (5.1, "dokunus", 0.7, 0), (7.0, "kumas", 0.5, 0)], "stemiz": lambda w: [(2.35, "kalem", 0.5, 0), (3.4, "kumas", 0.5, 0), (5.1, "dokunus", 0.7, 0), (7.0, "kumas", 0.5, 0)],

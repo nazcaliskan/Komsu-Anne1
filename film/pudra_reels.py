@@ -16,7 +16,7 @@ TALEP = {
                       satir=[("Ne zaman", "Salı sabah"), ("Ev", "2+1, iki çocuklu"), ("Nerede", "Beşiktaş")]),
 }
 YAS = [("0–1 yaş", "uyku, ek gıda"), ("2 yaş", "kreş arayışı"), ("4 yaş", "oyun arkadaşı"), ("6 yaş", "okula hazırlık")]
-G0 = {"ptalep": 10.3, "ptemizlik": 10.3, "p06": 10.4, "ppov": 10.3, "pfark": 10.3, "pilk3": 10.3, "pguven": 10.3, "ptakas": 10.3, "pbulus": 10.3, "sinternet": 10.3, "srobot": 10.3, "silan": 10.3, "stemiz": 10.3, "sgrup": 10.3, "sbahar": 10.3, "stuba": 10.3, "sfulya": 10.3, "skubra": 10.3, "skomsu": 10.3, "spelin": 10.3}
+G0 = {"ptalep": 10.3, "ptemizlik": 10.3, "p06": 10.4, "ppov": 10.3, "pfark": 10.3, "pilk3": 10.3, "pguven": 10.3, "ptakas": 10.3, "pbulus": 10.3, "sinternet": 10.3, "srobot": 10.3, "silan": 10.3, "stemiz": 10.3, "sgrup": 10.3, "sbahar": 10.3, "stuba": 10.3, "sfulya": 10.3, "skubra": 10.3, "skomsu": 10.3, "spelin": 10.3, "sped1": 10.3, "sped2": 10.3, "sped3": 10.3, "sped4": 10.3}
 _Y = {}
 def Y(metin, boyut, renk=KAHVE, serif=False, agirlik=400, **kw):
     k = (metin, boyut, renk, serif, agirlik, tuple(kw.items()))
@@ -405,7 +405,8 @@ def vurus(t, ad, i):
     v = V["v1"] if i == 0 else V["v2"]; t0 = max(t0, 0)
     {"arama": lambda: v_arama(k, t, t0, v[1], v[2]), "robot": lambda: v_robot(k, t, t0, v[1], v[2]), "ilan": lambda: v_ilan(k, t, t0), "cagri": lambda: v_cagri(k, t, t0),
      "akis": lambda: v_akis(k, t, t0), "kisi": lambda: v_kisi(k, t, t0, *v[1:]), "dugme": lambda: v_dugme(k, t, t0, v[1], v[2]), "grup": lambda: v_grup(k, t, t0),
-     "brosur": lambda: v_brosur(k, t, t0), "kargo": lambda: v_kargo(k, t, t0), "bank": lambda: v_bank(k, t, t0), "etkinlik": lambda: v_etkinlik(k, t, t0)}[v[0]]()
+     "brosur": lambda: v_brosur(k, t, t0), "kargo": lambda: v_kargo(k, t, t0), "bank": lambda: v_bank(k, t, t0), "etkinlik": lambda: v_etkinlik(k, t, t0),
+     "konular": lambda: v_konular(k, t, t0), "listex": lambda: v_listex(k, t, t0, v[1], v[2]), "randevu": lambda: v_randevu(k, t, t0), "goruntulu": lambda: v_goruntulu(k, t, t0)}[v[0]]()
     return k
 
 def s_sor(t, ad):
@@ -481,6 +482,62 @@ def v_etkinlik(k, t, t0):
     m1 = Y("Katılıyorum", 50, ACIK, agirlik=700); m2 = Y("Katılıyorsun", 50, KAHVE, agirlik=700)
     koy(k, m1[0], 540 - m1[1] / 2, cy - 36, yum((t - t0 - 0.9) / 0.3) * (1 - d)); koy(k, m2[0], 540 - m2[1] / 2 + 26, cy - 36, d); tik(k, 540 - m2[1] / 2 - 34, cy, 34, KAHVE, d, yum((t - ta - 0.2) / 0.3))
 
+SOR.update({
+    "sped1": dict(etiket="PEDAGOG", renk=(KREM, MINT, PEMBE), b=(["Çocuk uyudu,", "soruların uyumadı mı?"], ["Pedagogla", "online konuş."], ["Çocuk uyuyunca,", "pedagog bir tık ötede."]),
+                  v1=("konular",), v2=("randevu",)),
+    "sped2": dict(etiket="PEDAGOG", renk=(KREM, PEMBE, MINT), b=(["Evden çıkmadan,", "trafiğe girmeden."], ["Pedagog", "ekranında."], ["Uzmana danışmak", "bu kadar kolay."]),
+                  v1=("listex", "Eskiden", [("Randevu", "haftalar sonra"), ("Yol", "trafik, otopark"), ("Çocuk", "kime bırakılacak?")]), v2=("goruntulu",)),
+    "sped3": dict(etiket="PEDAGOG", renk=(KREM, PUDRA, MINT), b=(["İki yaş inadı?", "Kardeş kıskançlığı?"], ["Pedagoga", "danış."], ["0–6 yaş,", "her soruna bir uzman."]),
+                  v1=("konular",), v2=("randevu",)),
+    "sped4": dict(etiket="PEDAGOG", renk=(KREM, MINT, PEMBE), b=(["Deneyimi", "komşuna sor."], ["Uzmanlığı", "pedagoga sor."], ["Annea'da ikisi de", "bir tık ötede."]),
+                  v1=("kisi", "Elif", "E", "Bir sokak öte · kızı 3 yaşında", "Bizde de oldu, ne işe yaradı anlatayım."), v2=("goruntulu",)),
+})
+KONU = ["Uyku düzeni", "İki yaş inadı", "Kardeş kıskançlığı", "Ekran süresi", "Tuvalet eğitimi", "Okula uyum", "Öfke anları", "Yemek seçme"]
+
+def v_konular(k, t, t0):
+    x, y = 90, 800
+    for j, c in enumerate(KONU):
+        e = Y(c, 40, KAHVE, agirlik=600); w_ = e[1] + 60
+        if x + w_ > 990: x = 90; y += 112
+        tt = t0 + 0.3 + 0.22 * j; aa = yum((t - tt) / 0.3); o = asma((t - tt) / 0.45)
+        renk = [BEYAZ, PUDRA, (214, 238, 230)][j % 3]; cy = y + 40 + 4 * math.sin(t * 2 + j)
+        hap(k, x + w_ / 2, cy, w_ / 2 * o, 42 * o, renk, aa); koy(k, e[0], x + 30, cy - 0.72 * 40, aa); x += w_ + 20
+
+def v_listex(k, t, t0, bas_, satir):
+    a = yum((t - t0 - 0.1) / 0.3); kutu(k, 90, 780, 990, 1250, 40, BEYAZ, a)
+    koy(k, Y(bas_, 34, SOLUK, agirlik=700)[0], 130, 806, a)
+    for j, (b1, b2) in enumerate(satir):
+        tt = t0 + 0.5 + 0.35 * j; y = 880 + 120 * j; aa = yum((t - tt) / 0.3)
+        daire(k, 152, y + 40, 26, (250, 228, 226), aa); cizgi(k, [(141, y + 29), (163, y + 51)], (226, 92, 98), 6, aa); cizgi(k, [(163, y + 29), (141, y + 51)], (226, 92, 98), 6, aa)
+        koy(k, Y(b1, 40, KAHVE, agirlik=700)[0], 200, y + 6, aa); koy(k, Y(b2, 32, SOLUK, agirlik=500)[0], 202, y + 58, aa)
+    carpi(k, t, t0 + 2.35, 140, 840, 940, 1220)
+
+def v_randevu(k, t, t0):
+    a = yum((t - t0 - 0.15) / 0.3); dy = 26 * (1 - asma((t - t0 - 0.15) / 0.5)); kutu(k, 90, 780 + dy, 990, 1380 + dy, 44, BEYAZ, a)
+    daire(k, 186, 876 + dy, 56, MINT, a, "P")
+    koy(k, Y("Pedagog", 56, serif=True)[0], 266, 826 + dy, a); koy(k, Y("Çocuk gelişimi · online · 30 dk", 32, SOLUK, agirlik=500)[0], 268, 900 + dy, a)
+    x = 130; sec = yum((t - t0 - 1.0) / 0.3)
+    for j, c in enumerate(["Salı 20.30", "Çar 21.00", "Per 20.00"]):
+        e = Y(c, 36, KAHVE, agirlik=700); w_ = e[1] + 52; aa = yum((t - t0 - 0.45 - 0.18 * j) / 0.3)
+        renk = tuple(int(PUDRA[q] + (PEMBE[q] - PUDRA[q]) * (sec if j == 0 else 0)) for q in range(3))
+        hap(k, x + w_ / 2, 1030 + dy, w_ / 2 * asma((t - t0 - 0.45 - 0.18 * j) / 0.45), 44, renk, aa); koy(k, e[0], x + 26, 1030 + dy - 0.72 * 36, aa); x += w_ + 22
+    ta = t0 + 1.75; d = yum((t - ta - 0.1) / 0.35); bas_ = math.sin(math.pi * min(max((t - ta + 0.15) / 0.3, 0), 1)); o = asma((t - t0 - 1.2) / 0.5) * (1 - 0.05 * bas_); cy = 1250 + dy
+    renk = tuple(int(KAHVE[q] + (PEMBE[q] - KAHVE[q]) * d) for q in range(3)); hap(k, 540, cy, 400 * o, 70 * o, renk, yum((t - t0 - 1.2) / 0.3))
+    m1 = Y("Randevu al", 52, ACIK, agirlik=700); m2 = Y("Randevun hazır", 52, KAHVE, agirlik=700)
+    koy(k, m1[0], 540 - m1[1] / 2, cy - 37, yum((t - t0 - 1.2) / 0.3) * (1 - d)); koy(k, m2[0], 540 - m2[1] / 2 + 28, cy - 37, d); tik(k, 540 - m2[1] / 2 - 34, cy, 34, KAHVE, d, yum((t - ta - 0.2) / 0.3))
+
+def v_goruntulu(k, t, t0):
+    a = yum((t - t0 - 0.15) / 0.3); dy = 26 * (1 - asma((t - t0 - 0.15) / 0.5)); kutu(k, 140, 780 + dy, 940, 1390 + dy, 48, KAHVE, a)
+    bag = yum((t - t0 - 0.9) / 0.4); nab = 1 + 0.05 * math.sin(t * 5) * (1 - bag)
+    daire(k, 540, 1040 + dy, 120 * nab, MINT, a, "P", KAHVE)
+    e = Y("Bağlanıyor…", 34, ACIK, agirlik=600); koy(k, e[0], 540 - e[1] / 2, 1190 + dy, a * (1 - bag))
+    e = Y("Pedagog · görüşmede", 34, ACIK, agirlik=600); koy(k, e[0], 540 - e[1] / 2, 1190 + dy, bag)
+    if bag > 0: daire(k, 540 - e[1] / 2 - 22, 1214 + dy, 9, (140, 220, 170), bag)
+    kutu(k, 760, 810 + dy, 910, 990 + dy, 22, PEMBE, a, golge=False); koy(k, Y("Sen", 28, KAHVE, agirlik=700)[0], 790, 948 + dy, a)
+    for j, r_ in enumerate([ACIK, ACIK, (226, 92, 98)]):
+        daire(k, 440 + 100 * j, 1310 + dy, 34, r_, a)
+    balon(k, "Merhaba! Bugün neyi konuşalım?", 190, 1430 + dy + 14 * (1 - asma((t - t0 - 1.5) / 0.45)), False, BEYAZ, yum((t - t0 - 1.5) / 0.3), ad="Pedagog", boyut=36)
+
 def kapak_sor(ad):
     """Kapak (1080x1920): üst krem kanca, alt renkli cevap. Önemli her şey 4:5 kırpımın (y 285–1635) içinde."""
     V = SOR[ad]; ust_r, alt_r = V["renk"][0], V["renk"][1]; k = Image.new("RGBA", (W, H), ust_r + (255,))
@@ -502,7 +559,7 @@ def kapak_sor(ad):
         ik = IKON["a" if alt_r == PEMBE else "p"]; im = ik.resize((220, 220 * ik.height // ik.width), Image.LANCZOS); koy(k, im, 540 - im.width / 2, 1330)
     return k.convert("RGB")
 
-SAHNE = {"ptalep": s_talep, "ptemizlik": s_talep, "p06": s_06, "ppov": s_pov, "pfark": s_fark, "pilk3": s_ilk3, "pguven": s_guven, "ptakas": s_takas, "pbulus": s_bulus, "sinternet": s_sor, "srobot": s_sor, "silan": s_sor, "stemiz": s_sor, "sgrup": s_sor, "sbahar": s_sor, "stuba": s_sor, "sfulya": s_sor, "skubra": s_sor, "skomsu": s_sor, "spelin": s_sor}
+SAHNE = {"ptalep": s_talep, "ptemizlik": s_talep, "p06": s_06, "ppov": s_pov, "pfark": s_fark, "pilk3": s_ilk3, "pguven": s_guven, "ptakas": s_takas, "pbulus": s_bulus, "sinternet": s_sor, "srobot": s_sor, "silan": s_sor, "stemiz": s_sor, "sgrup": s_sor, "sbahar": s_sor, "stuba": s_sor, "sfulya": s_sor, "skubra": s_sor, "skomsu": s_sor, "spelin": s_sor, "sped1": s_sor, "sped2": s_sor, "sped3": s_sor, "sped4": s_sor}
 
 def kare(ad, t):
     g = G0[ad]; P.G0 = g
