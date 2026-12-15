@@ -16,7 +16,7 @@ TALEP = {
                       satir=[("Ne zaman", "Salı sabah"), ("Ev", "2+1, iki çocuklu"), ("Nerede", "Beşiktaş")]),
 }
 YAS = [("0–1 yaş", "uyku, ek gıda"), ("2 yaş", "kreş arayışı"), ("4 yaş", "oyun arkadaşı"), ("6 yaş", "okula hazırlık")]
-G0 = {"ptalep": 10.3, "ptemizlik": 10.3, "p06": 10.4, "ppov": 10.3, "pfark": 10.3, "pilk3": 10.3, "pguven": 10.3, "ptakas": 10.3, "pbulus": 10.3, "sinternet": 10.3, "srobot": 10.3, "silan": 10.3, "stemiz": 10.3, "sgrup": 10.3}
+G0 = {"ptalep": 10.3, "ptemizlik": 10.3, "p06": 10.4, "ppov": 10.3, "pfark": 10.3, "pilk3": 10.3, "pguven": 10.3, "ptakas": 10.3, "pbulus": 10.3, "sinternet": 10.3, "srobot": 10.3, "silan": 10.3, "stemiz": 10.3, "sgrup": 10.3, "sbahar": 10.3, "stuba": 10.3, "sfulya": 10.3, "skubra": 10.3, "skomsu": 10.3, "spelin": 10.3}
 _Y = {}
 def Y(metin, boyut, renk=KAHVE, serif=False, agirlik=400, **kw):
     k = (metin, boyut, renk, serif, agirlik, tuple(kw.items()))
@@ -404,7 +404,8 @@ def vurus(t, ad, i):
         return k
     v = V["v1"] if i == 0 else V["v2"]; t0 = max(t0, 0)
     {"arama": lambda: v_arama(k, t, t0, v[1], v[2]), "robot": lambda: v_robot(k, t, t0, v[1], v[2]), "ilan": lambda: v_ilan(k, t, t0), "cagri": lambda: v_cagri(k, t, t0),
-     "akis": lambda: v_akis(k, t, t0), "kisi": lambda: v_kisi(k, t, t0, *v[1:]), "dugme": lambda: v_dugme(k, t, t0, v[1], v[2]), "grup": lambda: v_grup(k, t, t0)}[v[0]]()
+     "akis": lambda: v_akis(k, t, t0), "kisi": lambda: v_kisi(k, t, t0, *v[1:]), "dugme": lambda: v_dugme(k, t, t0, v[1], v[2]), "grup": lambda: v_grup(k, t, t0),
+     "brosur": lambda: v_brosur(k, t, t0), "kargo": lambda: v_kargo(k, t, t0), "bank": lambda: v_bank(k, t, t0), "etkinlik": lambda: v_etkinlik(k, t, t0)}[v[0]]()
     return k
 
 def s_sor(t, ad):
@@ -417,6 +418,68 @@ def s_sor(t, ad):
             return A
     i = 0 if t < VURUS[1][0] else (1 if t < VURUS[2][0] else 2)
     return vurus(t, ad, i)
+
+SOR.update({
+    "sbahar": dict(etiket="BAKICI", renk=(KREM, PEMBE, MINT), b=(["Bakıcıyı", "ilandan bulma."], ["Bahar'a", "sor."], ["Komşunun bakıcısı,", "senin de bakıcın."]),
+                   v1=("ilan",), v2=("kisi", "Bahar", "B", "Karşı apartman · iki çocuk annesi", "Bizim bakıcımız cumartesi boş, numarasını atıyorum.")),
+    "stuba": dict(etiket="TEMİZLİK", renk=(KREM, MINT, PEMBE), b=(["Temizlikçiyi", "tesadüfe bırakma."], ["Tuba'ya", "sor."], ["Ya da tek düğme:", "Temizlikçi talep et."]),
+                  v1=("cagri",), v2=("kisi", "Tuba", "T", "Aynı site · kızı 5 yaşında", "Bizimki salıları geliyor, sana da yönlendireyim.")),
+    "sfulya": dict(etiket="SOR", renk=(KREM, PUDRA, MINT), b=(["Foruma", "sorma."], ["Fulya'ya", "sor."], ["Eski cevap değil,", "bugünkü komşu."]),
+                   v1=("arama", "Hangi kreşin bahçesi var?", [("Konu kilitlendi", "forum · 2013"), ("Cevap: Bilmiyorum, ben de arıyorum", "forum"), ("Bu konu taşındı", "forum · arşiv")]),
+                   v2=("kisi", "Fulya", "F", "Aynı sokak · oğlu 2 yaşında", "Bizimkinin kocaman bahçesi var, yarın birlikte bakalım.")),
+    "skubra": dict(etiket="KREŞ", renk=(KREM, MINT, PEMBE), b=(["Kreşi", "broşürden seçme."], ["Kübra'ya", "sor."], ["Kreşi en iyi", "çocuğu giden bilir."]),
+                   v1=("brosur",), v2=("kisi", "Kübra", "K", "Bir sokak öte · oğlu o kreşte", "Oğlum iki yıldır orada. Gel, birlikte gezelim.")),
+    "skomsu": dict(etiket="TAKAS", renk=(KREM, PEMBE, MINT), b=(["Kargoya", "verme."], ["Komşuna", "ver."], ["Küçülen tulum,", "bir sokak ötede."]),
+                   v1=("kargo",), v2=("kisi", "Selin", "S", "Bir sokak öte · kızı 8 aylık", "Tulum çok yakıştı, teşekkürler! Sırada bizim patikler var.")),
+    "spelin": dict(etiket="BULUŞ", renk=(KREM, MINT, PUDRA), b=(["Parkta yalnız", "oturma."], ["Pelin'le", "buluş."], ["Cumartesi 10.30,", "mahalle parkı."]),
+                   v1=("bank",), v2=("etkinlik",)),
+})
+
+def v_brosur(k, t, t0):
+    a = yum((t - t0 - 0.1) / 0.3); dy = 20 * (1 - asma((t - t0 - 0.1) / 0.5)); kutu(k, 170, 790 + dy, 910, 1330 + dy, 26, BEYAZ, a)
+    kutu(k, 170, 790 + dy, 910, 980 + dy, 26, (214, 238, 230), a, golge=False)
+    koy(k, Y("Kreş broşürü", 52, serif=True)[0], 214, 850 + dy, a)
+    for j, m in enumerate(["En iyi eğitim", "Sınırlı kontenjan", "Hemen kayıt ol", "Erken kayıt indirimi"]):
+        aa = yum((t - t0 - 0.5 - 0.25 * j) / 0.3); daire(k, 230, 1040 + 70 * j + dy, 10, PEMBE, aa); koy(k, Y(m, 38, KAHVE, agirlik=600)[0], 256, 1016 + 70 * j + dy, aa)
+    carpi(k, t, t0 + 2.35, 200, 840, 880, 1300)
+
+def v_kargo(k, t, t0):
+    a = yum((t - t0 - 0.1) / 0.3); o = asma((t - t0 - 0.1) / 0.5); cx, cy = 540, 1040
+    p = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(p); w, h = 300 * o, 230 * o
+    if a > 0:
+        d.polygon([(cx - w, cy - h * 0.4), (cx, cy - h), (cx + w, cy - h * 0.4), (cx, cy + h * 0.2)], fill=(214, 168, 120, int(255 * a)))
+        d.polygon([(cx - w, cy - h * 0.4), (cx, cy + h * 0.2), (cx, cy + h), (cx - w, cy + h * 0.4)], fill=(190, 144, 98, int(255 * a)))
+        d.polygon([(cx + w, cy - h * 0.4), (cx, cy + h * 0.2), (cx, cy + h), (cx + w, cy + h * 0.4)], fill=(170, 126, 84, int(255 * a)))
+        d.line([(cx - w * 0.5, cy - h * 0.7), (cx + w * 0.5, cy - h * 0.1)], fill=(240, 220, 190, int(255 * a)), width=int(26 * o)); k.alpha_composite(p)
+    for j, m in enumerate(["Kargo ücreti", "Paketle, bant bul", "3 gün yolda"]):
+        aa = yum((t - t0 - 0.7 - 0.3 * j) / 0.3); e = Y(m, 34, KAHVE, agirlik=600); x = [150, 620, 380][j]; yy = [820, 860, 1300][j]
+        hap(k, x + e[1] / 2 + 24, yy, (e[1] / 2 + 24) * asma((t - t0 - 0.7 - 0.3 * j) / 0.45), 36, BEYAZ, aa); koy(k, e[0], x + 24, yy - 0.72 * 34, aa)
+    carpi(k, t, t0 + 2.35, 190, 820, 890, 1320)
+
+def v_bank(k, t, t0):
+    a = yum((t - t0 - 0.1) / 0.4)
+    p = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(p); A = int(255 * a)
+    d.ellipse((620, 760, 920, 1040), fill=MINT + (A,)); d.rectangle((755, 1000, 785, 1250), fill=KAHVE + (A,))
+    for j in range(3): d.rounded_rectangle((170, 1080 + 36 * j, 640, 1104 + 36 * j), radius=10, fill=(190, 144, 98, A))
+    d.rectangle((200, 1180, 222, 1290), fill=KAHVE + (A,)); d.rectangle((590, 1180, 612, 1290), fill=KAHVE + (A,)); d.rectangle((150, 1288, 930, 1300), fill=(214, 190, 180, A))
+    k.alpha_composite(p)
+    aa = yum((t - t0 - 0.9) / 0.4); kutu(k, 392, 1132, 440, 1180, 10, BEYAZ, aa, golge=False); kutu(k, 396, 1132, 436, 1144, 4, KAHVE, aa, golge=False)
+    gel(k, Y("Kahve soğudu, sohbet yok.", 40, KAHVE, agirlik=600), 150, 1340, t, t0 + 1.3)
+
+def v_etkinlik(k, t, t0):
+    a = yum((t - t0 - 0.15) / 0.3); dy = 26 * (1 - asma((t - t0 - 0.15) / 0.5)); kutu(k, 90, 780 + dy, 990, 1360 + dy, 44, BEYAZ, a)
+    e = Y("CMT 10.30", 34, KAHVE, agirlik=700, aralik=2); hap(k, 130 + e[1] / 2 + 24, 842 + dy, e[1] / 2 + 24, 32, PEMBE, a); koy(k, e[0], 154, 842 + dy - 0.72 * 34, a)
+    koy(k, Y("Parkta kahve & oyun", 62, serif=True)[0], 128, 896 + dy, a); koy(k, Y("Düzenleyen: Pelin · mahalle parkı", 34, SOLUK, agirlik=500)[0], 132, 984 + dy, a)
+    ta = t0 + 1.7; d = yum((t - ta - 0.1) / 0.35)
+    for j, r_ in enumerate([PEMBE, (214, 238, 230), KAHVE, PUDRA, MINT, PEMBE]):
+        daire(k, 160 + 52 * j, 1100 + dy, 36, BEYAZ, a); daire(k, 160 + 52 * j, 1100 + dy, 31, r_, a)
+    yn = asma((t - ta - 0.1) / 0.5)
+    if yn > 0: daire(k, 160 + 52 * 6, 1100 + dy, 36 * yn, BEYAZ, a); daire(k, 160 + 52 * 6, 1100 + dy, 31 * yn, PEMBE, a, "S" if yn > 0.6 else None)
+    c1 = Y("6 anne katılıyor", 34, KAHVE, agirlik=600); c2 = Y("7 anne katılıyor", 34, KAHVE, agirlik=600); koy(k, c1[0], 580, 1076 + dy, a * (1 - d)); koy(k, c2[0], 580, 1076 + dy, d)
+    bas_ = math.sin(math.pi * min(max((t - ta + 0.15) / 0.3, 0), 1)); o = asma((t - t0 - 0.9) / 0.5) * (1 - 0.05 * bas_); cy = 1250 + dy
+    renk = tuple(int(KAHVE[q] + (PEMBE[q] - KAHVE[q]) * d) for q in range(3)); hap(k, 540, cy, 400 * o, 66 * o, renk, yum((t - t0 - 0.9) / 0.3))
+    m1 = Y("Katılıyorum", 50, ACIK, agirlik=700); m2 = Y("Katılıyorsun", 50, KAHVE, agirlik=700)
+    koy(k, m1[0], 540 - m1[1] / 2, cy - 36, yum((t - t0 - 0.9) / 0.3) * (1 - d)); koy(k, m2[0], 540 - m2[1] / 2 + 26, cy - 36, d); tik(k, 540 - m2[1] / 2 - 34, cy, 34, KAHVE, d, yum((t - ta - 0.2) / 0.3))
 
 def kapak_sor(ad):
     """Kapak (1080x1920): üst krem kanca, alt renkli cevap. Önemli her şey 4:5 kırpımın (y 285–1635) içinde."""
@@ -439,7 +502,7 @@ def kapak_sor(ad):
         ik = IKON["a" if alt_r == PEMBE else "p"]; im = ik.resize((220, 220 * ik.height // ik.width), Image.LANCZOS); koy(k, im, 540 - im.width / 2, 1330)
     return k.convert("RGB")
 
-SAHNE = {"ptalep": s_talep, "ptemizlik": s_talep, "p06": s_06, "ppov": s_pov, "pfark": s_fark, "pilk3": s_ilk3, "pguven": s_guven, "ptakas": s_takas, "pbulus": s_bulus, "sinternet": s_sor, "srobot": s_sor, "silan": s_sor, "stemiz": s_sor, "sgrup": s_sor}
+SAHNE = {"ptalep": s_talep, "ptemizlik": s_talep, "p06": s_06, "ppov": s_pov, "pfark": s_fark, "pilk3": s_ilk3, "pguven": s_guven, "ptakas": s_takas, "pbulus": s_bulus, "sinternet": s_sor, "srobot": s_sor, "silan": s_sor, "stemiz": s_sor, "sgrup": s_sor, "sbahar": s_sor, "stuba": s_sor, "sfulya": s_sor, "skubra": s_sor, "skomsu": s_sor, "spelin": s_sor}
 
 def kare(ad, t):
     g = G0[ad]; P.G0 = g
