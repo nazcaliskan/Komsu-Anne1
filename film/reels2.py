@@ -466,7 +466,7 @@ def s_talep(t, w, K):
 
 # ------------------------------------------------------------------ 8. grup: sana göre grup
 GURULTU = ["Satılık: az kullanılmış koltuk takımı", "Günaydın, hayırlı cumalar", "Bu mesajı 10 kişiye gönderin!!", "İndirim kodu isteyen yazsın", "Beni bu gruba kim ekledi?",
-           "Kombi tamircisi bilen var mı?", "Kiralık 2+1, sahibinden", "Hayırlı akşamlar", "Kampanya son gün!!!", "Günaydın"]
+           "Kombi tamircisi bilen var mı?", "Kiralık 2+1 arayan var mı", "Hayırlı akşamlar", "Kampanya son gün!!!", "Günaydın"]
 
 def s_grup(t, w, K):
     tv = O.zemin(t, K); cx = 540; T1 = 3.7
