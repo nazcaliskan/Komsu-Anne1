@@ -10,9 +10,11 @@ from sizde_nasil import font, SERIF, OUTFIT, KOK
 from puset_pudra import yazi, koy, yum, asma
 
 W, H, FPS, SURE, G0 = 1080, 1920, 60, 14.33, 10.3
-KREM, MINT, PEMBE, PUDRA, KAHVE = (0xF8, 0xF2, 0xEA), (0x62, 0xAE, 0x98), (0xFD, 0x99, 0x9C), (0xFA, 0xD7, 0xD6), (0x52, 0x47, 0x40)
+# resmî logo renkleri: mercan #E8705A, adaçayı #5F7F6A; zeminler bunların açık tonları
+KREM, MINT, PEMBE, PUDRA, KAHVE = (0xF8, 0xF2, 0xEA), (0xD6, 0xE1, 0xD9), (0xE8, 0x70, 0x5A), (0xF6, 0xD8, 0xCE), (0x52, 0x47, 0x40)
+ADACAYI = (0x5F, 0x7F, 0x6A)
 ACIK, SOLUK, GRI, CIZGI = (255, 252, 248), (140, 126, 118), (170, 162, 156), (236, 228, 220)
-MINT_A, GOVDE = (222, 240, 233), (46, 40, 37)
+MINT_A, GOVDE = (226, 235, 229), (46, 40, 37)
 S = "/tmp/claude-0/s/699535789069/scratchpad"
 
 def resmi(ad, yuk):
@@ -57,7 +59,7 @@ def vuran(k, t, satirlar, t0, cy, b, vurgu=None, mrenk=PEMBE, ara=0.09, hizala="
             if u > 0:
                 if vurgu and w.strip(",.") == vurgu:
                     um = yum((u - 0.6) / 0.9)
-                    if um > 0: kutu(k, x - 10, y - b * 0.18, x - 10 + (ww + 20) * um, y + b * 0.42, 10, mrenk, 0.9)
+                    if um > 0: kutu(k, x - 10, y - b * 0.18, x - 10 + (ww + 20) * um, y + b * 0.42, 10, mrenk, 0.42)
                 L = Y(w, b, serif=True); s = 1.0 + 0.35 * (1 - asma(min(u, 1))); a = yum(u * 1.4)
                 if abs(s - 1) > 0.003:
                     im = L[0].resize((max(1, int(L[0].width * s)), max(1, int(L[0].height * s))), Image.BICUBIC)

@@ -136,7 +136,7 @@ def nasil(t, v):
         u = yum((t - 7.8) / 0.45)
         if u > 0:
             y = 760 + 40 * (1 - u); kutu(k, 120, y, 960, y + 220, 36, ACIK, u, golge=0.8)
-            kutu(k, 160, y + 50, 280, y + 170, 60, MINT, u); koy(k, R.IKON_K, 220 - R.IKON_K.width / 2, y + 110 - R.IKON_K.height / 2, u)
+            kutu(k, 160, y + 50, 280, y + 170, 60, R.ADACAYI, u); koy(k, R.IKON_K, 220 - R.IKON_K.width / 2, y + 110 - R.IKON_K.height / 2, u)
             koy(k, Y("Beşiktaş · 2–4 yaş", 44, KAHVE, serif=True)[0], 310, y + 52, u); koy(k, Y("Uyku · Kreş · Park buluşması", 30, SOLUK)[0], 312, y + 118, u)
         alt_satir(k, t, 8.5, "Takip et, açılışı kaçırma.", 1060, 46); cta(k, t, 9.1, 1200); return k
     if v == 0:
@@ -204,7 +204,7 @@ def haftasonu(t, v):
         if u > 0:
             L = Y(f"{gun_} · {ad}", 34, KAHVE, ag=500); y = 820 + 76 * i
             R.kutu(k, W / 2 - L[1] / 2 - 70, y, W / 2 + L[1] / 2 + 30, y + 60, 30, ACIK, u)
-            kutu(k, W / 2 - L[1] / 2 - 50, y + 18, W / 2 - L[1] / 2 - 26, y + 42, 12, MINT, u); koy(k, L[0], W / 2 - L[1] / 2 - 6, y + 10, u)
+            kutu(k, W / 2 - L[1] / 2 - 50, y + 18, W / 2 - L[1] / 2 - 26, y + 42, 12, R.ADACAYI, u); koy(k, L[0], W / 2 - L[1] / 2 - 6, y + 10, u)
     cta(k, t, 8.9, 1150); kalpler(k, t, 7.0); return k
 
 SAHNE = {"anlar": (anlar, "SADECE ANNELER"), "gun": (gun, "SOR"), "hangisi": (hangisi, "SEN HANGİSİN"), "nasil": (nasil, "NASIL ÇALIŞIR"), "haftasonu": (haftasonu, "BULUŞ")}
