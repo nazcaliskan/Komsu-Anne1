@@ -18,15 +18,20 @@ def font(yol, boyut, agirlik=500):
 from puset_pudra import yazi, koy, yum, asma
 
 W, H, FPS, SURE, G0 = 1080, 1920, 60, 14.33, 10.3
-# açık pembe + açık yeşil zeminler, pembe ve mint vurgu, kahve yazı ve düğme (paylaşılan gönderilerle aynı aile)
-KREM, MINT, PEMBE, PUDRA, KAHVE = (0xFA, 0xD7, 0xD6), (0xD6, 0xEC, 0xE2), (0xFD, 0x99, 0x9C), (0xFD, 0xE7, 0xE6), (0x52, 0x47, 0x40)
-ADACAYI, BUTON, SEFTALI = (0x62, 0xAE, 0x98), (0x52, 0x47, 0x40), (0xF8, 0xF2, 0xEA)
-ACIK, SOLUK, GRI, CIZGI = (255, 252, 250), (140, 124, 118), (170, 160, 154), (236, 226, 222)
-MINT_A, GOVDE = (0xDF, 0xF1, 0xEA), (46, 40, 37)
+# Annea marka renkleri (yalnızca bunlar): nane #62AE98, pembe #FD999C, krem #F8F2EA, pudra #FAD7D6, kahve #524740
+KREM, MINT, PEMBE, PUDRA, KAHVE = (0xF8, 0xF2, 0xEA), (0x62, 0xAE, 0x98), (0xFD, 0x99, 0x9C), (0xFA, 0xD7, 0xD6), (0x52, 0x47, 0x40)
+_k = lambda f: tuple(round(KAHVE[i] * f + KREM[i] * (1 - f)) for i in range(3))   # kahvenin kreme açılan tonu
+ADACAYI, BUTON, SEFTALI = MINT, KAHVE, KREM
+Z1, Z2, Z3 = PUDRA, MINT, KREM                              # vuruş zeminleri
+ACIK, SOLUK, GRI, CIZGI = KREM, _k(0.78), _k(0.5), _k(0.14)
+MINT_A, GOVDE = MINT, KAHVE
 S = "/tmp/claude-0/s/699535789069/scratchpad"
 
 def resmi(ad, yuk):
-    im = Image.open(f"{KOK}/assets/marka/png/{ad}.png").convert("RGBA")
+    im = Image.open(f"{KOK}/assets/marka/png/{ad}.png").convert("RGBA"); a = np.asarray(im).astype(np.float32)
+    t = np.clip((a[..., 0] - a[..., 1] + 32) / 152, 0, 1)[..., None]          # 0: adaçayı, 1: mercan
+    rgb = np.array(MINT, np.float32) * (1 - t) + np.array(PEMBE, np.float32) * t
+    im = Image.fromarray(np.concatenate([rgb, a[..., 3:]], 2).astype(np.uint8), "RGBA")
     return im.resize((round(im.width * yuk / im.height), yuk), Image.LANCZOS)
 LOGO, LOGO_B, IKON_K = resmi("yatay", 58), resmi("yatay", 150), resmi("ikon", 54)
 
@@ -42,7 +47,7 @@ def kutu(k, x0, y0, x1, y1, r, renk, a=1.0, golge=0.0, cerceve=None, cw=3):
     p = Image.new("RGBA", (x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), (0, 0, 0, 0))
     if golge:
         g = Image.new("RGBA", p.size, (0, 0, 0, 0))
-        ImageDraw.Draw(g).rounded_rectangle((pad, pad + 16, pad + x1 - x0, pad + y1 - y0 + 16), radius=r, fill=(70, 50, 40, int(80 * golge * a)))
+        ImageDraw.Draw(g).rounded_rectangle((pad, pad + 16, pad + x1 - x0, pad + y1 - y0 + 16), radius=r, fill=KAHVE + (int(80 * golge * a),))
         p.alpha_composite(g.filter(ImageFilter.GaussianBlur(20)))
     ImageDraw.Draw(p).rounded_rectangle((pad, pad, pad + x1 - x0, pad + y1 - y0), radius=r, fill=tuple(renk) + (int(255 * a),),
                                         outline=(tuple(cerceve) + (int(255 * a),)) if cerceve else None, width=cw if cerceve else 0)
@@ -67,7 +72,7 @@ def vuran(k, t, satirlar, t0, cy, b, vurgu=None, mrenk=PEMBE, ara=0.09, hizala="
             if u > 0:
                 if vurgu and w.strip(",.") == vurgu:
                     um = yum((u - 0.6) / 0.9)
-                    if um > 0: kutu(k, x - 10, y - b * 0.18, x - 10 + (ww + 20) * um, y + b * 0.42, 10, mrenk, 0.42)
+                    if um > 0: kutu(k, x - 10, y - b * 0.18, x - 10 + (ww + 20) * um, y + b * 0.42, 10, mrenk, 1.0)
                 L = Y(w, b, serif=True); s = 1.0 + 0.35 * (1 - asma(min(u, 1))); a = yum(u * 1.4)
                 if abs(s - 1) > 0.003:
                     im = L[0].resize((max(1, int(L[0].width * s)), max(1, int(L[0].height * s))), Image.BICUBIC)
@@ -90,17 +95,17 @@ SW, SH = TW - 36, TH - 36
 def telefon(ekran, saat="23:40"):
     """ekran: SWxSH RGBA; gövde + çentik + durum çubuğu + cam parlaması."""
     g = Image.new("RGBA", (TW + 120, TH + 120), (0, 0, 0, 0)); gol = Image.new("RGBA", g.size, (0, 0, 0, 0))
-    ImageDraw.Draw(gol).rounded_rectangle((60, 90, 60 + TW, 90 + TH), radius=TR, fill=(60, 40, 30, 90)); g.alpha_composite(gol.filter(ImageFilter.GaussianBlur(28)))
+    ImageDraw.Draw(gol).rounded_rectangle((60, 90, 60 + TW, 90 + TH), radius=TR, fill=KAHVE + (90,)); g.alpha_composite(gol.filter(ImageFilter.GaussianBlur(28)))
     d = ImageDraw.Draw(g); d.rounded_rectangle((60, 60, 60 + TW, 60 + TH), radius=TR, fill=GOVDE + (255,))
-    d.rounded_rectangle((63, 63, 57 + TW, 57 + TH), radius=TR - 3, outline=(120, 108, 100, 255), width=2)
+    d.rounded_rectangle((63, 63, 57 + TW, 57 + TH), radius=TR - 3, outline=_k(0.6) + (255,), width=2)
     m = Image.new("L", (SW, SH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, SW - 1, SH - 1), radius=TR - 18, fill=255)
     sc = ekran.copy(); sd = ImageDraw.Draw(sc)
-    sd.rounded_rectangle((SW / 2 - 92, 22, SW / 2 + 92, 74), radius=26, fill=(20, 18, 17, 255))
+    sd.rounded_rectangle((SW / 2 - 92, 22, SW / 2 + 92, 74), radius=26, fill=KAHVE + (255,))
     st = Y(saat, 28, KAHVE, ag=600); sc.alpha_composite(st[0], (58, 30))
     for i in range(4): sd.rounded_rectangle((SW - 150 + i * 12, 52 - 6 - i * 5, SW - 143 + i * 12, 52), radius=2, fill=KAHVE + (255,))
     sd.rounded_rectangle((SW - 92, 34, SW - 50, 54), radius=6, outline=KAHVE + (255,), width=2); sd.rounded_rectangle((SW - 88, 38, SW - 62, 50), radius=3, fill=KAHVE + (255,))
     g.paste(sc, (78, 78), m)
-    par = Image.new("RGBA", g.size, (0, 0, 0, 0)); ImageDraw.Draw(par).polygon([(78, 78), (78 + SW * 0.55, 78), (78, 78 + SH * 0.38)], fill=(255, 255, 255, 18)); g.alpha_composite(par)
+    par = Image.new("RGBA", g.size, (0, 0, 0, 0)); ImageDraw.Draw(par).polygon([(78, 78), (78 + SW * 0.55, 78), (78, 78 + SH * 0.38)], fill=KREM + (22,)); g.alpha_composite(par)
     return g
 
 def balon(sc, metin, y, sag, renk, yr=KAHVE, b=30, en=400, a=1.0, dy=0):
@@ -163,7 +168,7 @@ def ekran2(t):
             v = (t - 5.95 - 0.12 * i) / 0.9
             if 0 < v < 1: kalp(sc, SW - 120 + dx, y - 10 - 260 * v * sp, 16 + 6 * (i % 2), PEMBE, (1 - v) * yum(v * 4))
     # alt yazma çubuğu
-    kutu(sc, 30, SH - 150, SW - 30, SH - 84, 33, (244, 238, 232)); koy(sc, Y("Mesaj yaz…", 26, GRI)[0], 60, SH - 134)
+    kutu(sc, 30, SH - 150, SW - 30, SH - 84, 33, PUDRA); koy(sc, Y("Mesaj yaz…", 26, GRI)[0], 60, SH - 134)
     return sc
 
 # ------------------------------------------------ sahneler
@@ -178,12 +183,12 @@ def kamera(k, t, t0, t1):                                   # yavaş yakınlaşm
     return im.crop((int(ox), int(oy), int(ox) + W, int(oy) + H))
 
 def sahne1(t):
-    k = Image.new("RGBA", (W, H), KREM + (255,))
+    k = Image.new("RGBA", (W, H), Z1 + (255,))
     vuran(k, t, [["Kreşi"], ["robota", "sordun."]], 0.05, 420, 128, vurgu="robota")
     ut = asma((t - 0.3) / 0.6); ph = telefon(ekran1(t)); y = 640 + 500 * (1 - ut)
     koy(k, ph, W / 2 - ph.width / 2, y, yum((t - 0.3) / 0.3))
     if t > 1.3:
-        n = min(12, int((t - 1.2) / 0.095) + 1); etiket_hap(k, f"{n} genel madde", 870, 900, (t - 1.35) / 0.35, PUDRA, b=30, rot=4)
+        n = min(12, int((t - 1.2) / 0.095) + 1); etiket_hap(k, f"{n} genel madde", 870, 900, (t - 1.35) / 0.35, ACIK, b=30, rot=4)
     etiket_hap(k, "Hiçbiri senin mahallen değil.", W / 2, 1290, (t - 2.35) / 0.35, BUTON, ACIK, b=40, rot=-3)
     return kamera(k, t, 0, 3.4)
 
@@ -197,7 +202,7 @@ def sahne2(t):
     return kamera(k, t, 3.4, 7.0)
 
 def sahne3(t):
-    k = Image.new("RGBA", (W, H), PUDRA + (255,))
+    k = Image.new("RGBA", (W, H), Z3 + (255,))
     vuran(k, t, [["Deneyen", "anne,"], ["bir", "sokak", "ötede."]], 7.05, 640, 118, vurgu="sokak", mrenk=PEMBE, ara=0.07)
     u = yum((t - 8.15) / 0.4)
     if u > 0:
@@ -211,7 +216,7 @@ def sahne3(t):
         kutu(k, W / 2 - hw, 1100 - hh, W / 2 + hw, 1100 + hh, int(hh), BUTON, a, golge=0.6); koy(k, L[0], (W - L[1]) / 2, 1100 - L[2] / 2 + 3, a)
     for i, (x, y, r, t0) in enumerate([(170, 420, 26, 7.5), (900, 470, 20, 7.7), (140, 1000, 18, 8.0), (930, 960, 28, 7.9)]):
         v = asma((t - t0) / 0.5)
-        if v > 0: kalp(k, x, y + 6 * math.sin(t * 2 + i), r * v, PEMBE if i % 2 == 0 else ACIK, yum((t - t0) / 0.3))
+        if v > 0: kalp(k, x, y + 6 * math.sin(t * 2 + i), r * v, PEMBE if i % 2 == 0 else MINT, yum((t - t0) / 0.3))
     return kamera(k, t, 7.0, 10.3)
 
 SLOGAN = Y("Annelik, birlikte daha kolay.", 58, serif=True); DIP = Y("Anneden anneye, elden ele, gönülden gönüle.", 30, SOLUK)

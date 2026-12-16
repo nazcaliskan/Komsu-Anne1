@@ -5,20 +5,21 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import canli_yeni as CY
+import robot_v3 as R
 from canli_yeni import (W, H, FPS, KREM, MINT, PEMBE, PUDRA, KAHVE, ACIK, SOLUK, GRI, CIZGI, MINT_A, KOK, S, SW, SH,
                         Y, kutu, kalp, vuran, etiket_hap, balon, zemin, tel, not_kart, cta, alt_satir, kalpler, yazi, koy, yum, asma, font, OUTFIT)
 
 def son_vurus(t, d):
-    k = zemin(PUDRA); vuran(k, t, d["son"], 7.05, 600, 112, vurgu=d.get("son_v"), ara=0.07)
+    k = zemin(R.Z3); vuran(k, t, d["son"], 7.05, 600, 112, vurgu=d.get("son_v"), ara=0.07)
     alt_satir(k, t, 8.1, d["alt"], 880); cta(k, t, 8.9, 1090); kalpler(k, t, 7.0); return k
 
 # ------------------------------------------------ kart: ilk vuruşta 2, ikincide 3 kart
 def t_kart(t, v, d):
     if v == 0:
-        k = zemin(KREM); vuran(k, t, d["kanca"], 0.05, 430, 124, vurgu=d.get("kanca_v"))
-        not_kart(k, d["k1"][0], W / 2, 960, (t - 0.9) / 0.5, -3); not_kart(k, d["k1"][1], W / 2 + 40, 1230, (t - 1.9) / 0.5, 4, PUDRA); return k
+        k = zemin(R.Z1); vuran(k, t, d["kanca"], 0.05, 430, 124, vurgu=d.get("kanca_v"))
+        not_kart(k, d["k1"][0], W / 2, 960, (t - 0.9) / 0.5, -3); not_kart(k, d["k1"][1], W / 2 + 40, 1230, (t - 1.9) / 0.5, 4, PEMBE); return k
     if v == 1:
-        k = zemin(MINT)
+        k = zemin(R.Z2)
         for i, m in enumerate(d["k2"]):
             not_kart(k, m, W / 2 + (-30, 40, -10)[i], 520 + 330 * i, (t - 3.55 - 0.85 * i) / 0.5, (-4, 3, -2)[i], (ACIK, PUDRA, ACIK)[i])
         return k
@@ -41,22 +42,22 @@ def sohbet_ekran(tt, d):
     for i, (dx, sp) in enumerate([(-40, 1.0), (10, 1.25), (55, 0.85), (-5, 1.1)]):
         vv = (tt - 6.0 - 0.12 * i) / 0.9
         if 0 < vv < 1: kalp(sc, SW - 120 + dx, y - 10 - 260 * vv * sp, 16 + 6 * (i % 2), PEMBE, (1 - vv) * yum(vv * 4))
-    kutu(sc, 30, SH - 150, SW - 30, SH - 84, 33, (244, 238, 232)); koy(sc, Y("Mesaj yaz…", 26, GRI)[0], 60, SH - 134)
+    kutu(sc, 30, SH - 150, SW - 30, SH - 84, 33, PUDRA); koy(sc, Y("Mesaj yaz…", 26, GRI)[0], 60, SH - 134)
     return sc
 
 def t_sohbet(t, v, d):
     if v == 2: return son_vurus(t, d)
-    k = zemin(KREM if v == 0 else MINT)
+    k = zemin(R.Z1 if v == 0 else R.Z2)
     if v == 0: vuran(k, t, d["kanca"], 0.05, 420, 124, vurgu=d.get("kanca_v"))
     else: vuran(k, t, d["orta"], 3.45, 420, 124, vurgu=d.get("orta_v"), mrenk=PEMBE)
     tel(k, sohbet_ekran(t, d), t, 0.3, d.get("saat", "10:15"), 660)
-    if v == 1: etiket_hap(k, d.get("cip", "Komşudan cevap"), 860, 630, (t - 4.2) / 0.35, PUDRA, b=30, rot=4)
+    if v == 1: etiket_hap(k, d.get("cip", "Komşudan cevap"), 860, 630, (t - 4.2) / 0.35, ACIK, b=30, rot=4)
     return k
 
 # ------------------------------------------------ test: dört seçenek, yorumda harf
 def t_test(t, v, d):
     if v == 2:
-        k = zemin(PUDRA); vuran(k, t, [["Hangisi", "sensin?"]], 7.05, 560, 124, vurgu="sensin?", ara=0.08)
+        k = zemin(R.Z3); vuran(k, t, [["Hangisi", "sensin?"]], 7.05, 560, 124, vurgu="sensin?", ara=0.08)
         alt_satir(k, t, 7.8, "Yorumda harfini yaz.", 720, 52)
         for i, h in enumerate("ABCD"):
             u = asma(min(max((t - 8.1 - 0.1 * i) / 0.4, 0), 1))
@@ -64,7 +65,7 @@ def t_test(t, v, d):
                 cx = 255 + 190 * i; kutu(k, cx - 70 * u, 900 - 70 * u, cx + 70 * u, 900 + 70 * u, int(70 * u), ACIK, 1, golge=0.5)
                 L = Y(h, 60, KAHVE, serif=True); koy(k, L[0], cx - L[1] / 2, 900 - L[2] / 2 + 4, yum((t - 8.2 - 0.1 * i) / 0.2))
         cta(k, t, 9.0, 1140); return k
-    k = zemin(KREM if v == 0 else MINT)
+    k = zemin(R.Z1 if v == 0 else R.Z2)
     if v == 0: vuran(k, t, d["kanca"], 0.05, 420, 124, vurgu=d.get("kanca_v"))
     else: vuran(k, t, d["orta"], 3.45, 420, 116, vurgu=d.get("orta_v"), mrenk=PEMBE)
     for i, (ad, ac) in enumerate(d["secenek"]):

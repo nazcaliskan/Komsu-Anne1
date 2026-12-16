@@ -43,7 +43,7 @@ def alt_satir(k, t, t0, metin, cy, b=48):
 def kalpler(k, t, t0):
     for i, (x, y, r, d) in enumerate([(170, 420, 26, 0.5), (900, 470, 20, 0.7), (140, 1000, 18, 1.0), (930, 960, 28, 0.9)]):
         v = asma((t - t0 - d) / 0.5)
-        if v > 0: kalp(k, x, y + 6 * math.sin(t * 2 + i), r * v, PEMBE if i % 2 == 0 else ACIK, yum((t - t0 - d) / 0.3))
+        if v > 0: kalp(k, x, y + 6 * math.sin(t * 2 + i), r * v, PEMBE if i % 2 == 0 else MINT, yum((t - t0 - d) / 0.3))
 
 def zemin(r): return Image.new("RGBA", (W, H), r + (255,))
 def tel(k, ekran, t, t0, saat="09:30", y0=640):
@@ -52,17 +52,17 @@ def tel(k, ekran, t, t0, saat="09:30", y0=640):
 # =========================================================== 1) Bunu sadece anneler anlar
 def anlar(t, v):
     if v == 0:
-        k = zemin(KREM); vuran(k, t, [["Bunu", "sadece"], ["anneler", "anlar."]], 0.05, 430, 128, vurgu="anneler")
+        k = zemin(R.Z1); vuran(k, t, [["Bunu", "sadece"], ["anneler", "anlar."]], 0.05, 430, 128, vurgu="anneler")
         not_kart(k, "Uyudu.\nKimse nefes almasın.", W / 2, 960, (t - 0.9) / 0.5, -3)
-        not_kart(k, "Kahve üçüncü kez\nısıtıldı.", W / 2 + 40, 1230, (t - 1.9) / 0.5, 4, PUDRA)
+        not_kart(k, "Kahve üçüncü kez\nısıtıldı.", W / 2 + 40, 1230, (t - 1.9) / 0.5, 4, PEMBE)
         return k
     if v == 1:
-        k = zemin(MINT)
+        k = zemin(R.Z2)
         for i, (m, r, rot) in enumerate([("“5 dakika” demek,\n40 dakika demek.", ACIK, -4), ("Ev sessizse\nbir şey oluyor.", PUDRA, 3),
                                          ("Tek çorap. Diğeri?\nKimse bilmiyor.", ACIK, -2)]):
             not_kart(k, m, W / 2 + (-30, 40, -10)[i], 520 + 330 * i, (t - 3.55 - 0.85 * i) / 0.5, rot, r)
         return k
-    k = zemin(PUDRA); vuran(k, t, [["Seni", "anlayan"], ["biri", "hep", "var."]], 7.05, 600, 118, vurgu="anlayan", ara=0.07)
+    k = zemin(R.Z3); vuran(k, t, [["Seni", "anlayan"], ["biri", "hep", "var."]], 7.05, 600, 118, vurgu="anlayan", ara=0.07)
     alt_satir(k, t, 8.1, "Mahallendeki anneler Annea'da.", 870); cta(k, t, 8.9, 1080); kalpler(k, t, 7.0); return k
 
 # =========================================================== 2) Bir günde kaç soru
@@ -70,7 +70,7 @@ SORULAR = [("07:10", "Kahvaltıya ne versem?"), ("09:30", "Bu parkta salıncak b
            ("16:45", "Cumartesi bakıcı bulunur mu?"), ("20:30", "Kreşin servisi var mı?")]
 def gun(t, v):
     if v == 0:
-        k = zemin(KREM); vuran(k, t, [["Bugün", "aklından"], ["kaç", "soru", "geçti?"]], 0.05, 420, 112, vurgu="soru")
+        k = zemin(R.Z1); vuran(k, t, [["Bugün", "aklından"], ["kaç", "soru", "geçti?"]], 0.05, 420, 112, vurgu="soru")
         for i, (s_, q) in enumerate(SORULAR):
             u = yum((t - 0.8 - 0.45 * i) / 0.35)
             if u <= 0: continue
@@ -79,10 +79,10 @@ def gun(t, v):
             kutu(k, 82, y + 18, 118, y + 54, 18, PEMBE, u)
             koy(k, Y(s_, 30, SOLUK, ag=600)[0], x + 30, y + 14, u)
             koy(k, Y(q, 42, KAHVE, ag=500)[0], x + 30, y + 58, u)
-        n = sum(1 for i in range(5) if t > 0.8 + 0.45 * i); etiket_hap(k, f"{n} soru", 890, 640, (t - 0.9) / 0.35, PUDRA, b=34, rot=4)
+        n = sum(1 for i in range(5) if t > 0.8 + 0.45 * i); etiket_hap(k, f"{n} soru", 890, 640, (t - 0.9) / 0.35, ACIK, b=34, rot=4)
         return k
     if v == 1:
-        k = zemin(MINT); vuran(k, t, [["Hepsini", "tek"], ["yere", "sor."]], 3.45, 420, 128, vurgu="tek", mrenk=PEMBE)
+        k = zemin(R.Z2); vuran(k, t, [["Hepsini", "tek"], ["yere", "sor."]], 3.45, 420, 128, vurgu="tek", mrenk=PEMBE)
         def ek(tt):
             sc = Image.new("RGBA", (SW, SH), ACIK + (255,)); koy(sc, Y("Beşiktaş · 0–6 yaş", 30, KAHVE, ag=600)[0], 40, 100)
             koy(sc, Y("Mahalle akışı", 22, GRI)[0], 40, 142); ImageDraw.Draw(sc).line((30, 186, SW - 30, 186), fill=CIZGI + (255,), width=2)
@@ -90,14 +90,14 @@ def gun(t, v):
             for i, (s_, q) in enumerate(SORULAR[1:]):
                 u = yum((tt - 3.8 - 0.35 * i) / 0.3)
                 if u <= 0: continue
-                kutu(sc, 26, y, SW - 26, y + 170, 24, (246, 241, 235), u)
+                kutu(sc, 26, y, SW - 26, y + 170, 24, PUDRA, u)
                 koy(sc, Y(q, 28, KAHVE, ag=500)[0], 50, y + 24, u); koy(sc, Y(s_, 22, GRI)[0], 50, y + 68, u)
                 c = min(3, max(0, int((tt - 4.4 - 0.35 * i) / 0.25) + 1)) if tt > 4.4 + 0.35 * i else 0
                 if c: kutu(sc, 50, y + 108, 230, y + 150, 21, MINT_A, u); koy(sc, Y(f"{c} komşu cevap", 22, KAHVE, ag=600)[0], 66, y + 116, u)
                 y += 190
             return sc
         tel(k, ek(t), t, 3.6, "20:31"); return k
-    k = zemin(PUDRA); vuran(k, t, [["Günün", "her", "saati,"], ["mahallen", "yanında."]], 7.05, 600, 112, vurgu="mahallen", ara=0.07)
+    k = zemin(R.Z3); vuran(k, t, [["Günün", "her", "saati,"], ["mahallen", "yanında."]], 7.05, 600, 112, vurgu="mahallen", ara=0.07)
     alt_satir(k, t, 8.1, "Sor; deneyen anne cevaplasın.", 870); cta(k, t, 8.9, 1080); kalpler(k, t, 7.0); return k
 
 # =========================================================== 3) Sen hangi annesin?
@@ -105,7 +105,7 @@ TIP = [("A", "Gece kuşu", "Gece 3'te bile\ncevap veren var."), ("B", "Liste ann
        ("C", "Park müdavimi", "Cumartesi\nbuluşması hazır."), ("D", "Soru makinesi", "Deneyen anne\nbir sokak ötede.")]
 def hangisi(t, v):
     if v == 2:
-        k = zemin(PUDRA); vuran(k, t, [["Hangisi", "sensin?"]], 7.05, 560, 124, vurgu="sensin?", ara=0.08)
+        k = zemin(R.Z3); vuran(k, t, [["Hangisi", "sensin?"]], 7.05, 560, 124, vurgu="sensin?", ara=0.08)
         alt_satir(k, t, 7.8, "Yorumda harfini yaz.", 720, 52)
         for i, (h, ad, _) in enumerate(TIP):
             u = asma(min(max((t - 8.1 - 0.1 * i) / 0.4, 0), 1))
@@ -113,7 +113,7 @@ def hangisi(t, v):
                 cx = 255 + 190 * i; kutu(k, cx - 70 * u, 900 - 70 * u, cx + 70 * u, 900 + 70 * u, int(70 * u), ACIK, 1, golge=0.5)
                 L = Y(h, 60, KAHVE, serif=True); koy(k, L[0], cx - L[1] / 2, 900 - L[2] / 2 + 4, yum((t - 8.2 - 0.1 * i) / 0.2))
         cta(k, t, 9.0, 1140); return k
-    k = zemin(KREM if v == 0 else MINT)
+    k = zemin(R.Z1 if v == 0 else R.Z2)
     if v == 0: vuran(k, t, [["Sen", "hangi"], ["annesin?"]], 0.05, 420, 132, vurgu="annesin?")
     else: vuran(k, t, [["Annea'da", "hepsine"], ["yer", "var."]], 3.45, 420, 116, vurgu="hepsine", mrenk=PEMBE)
     for i, (h, ad, ac) in enumerate(TIP):
@@ -132,7 +132,7 @@ def hangisi(t, v):
 # =========================================================== 4) 3 adımda Annea
 def nasil(t, v):
     if v == 2:
-        k = zemin(PUDRA); vuran(k, t, [["Sana", "uygun", "grup,"], ["hazır."]], 7.05, 560, 120, vurgu="hazır.", ara=0.07)
+        k = zemin(R.Z3); vuran(k, t, [["Sana", "uygun", "grup,"], ["hazır."]], 7.05, 560, 120, vurgu="hazır.", ara=0.07)
         u = yum((t - 7.8) / 0.45)
         if u > 0:
             y = 760 + 40 * (1 - u); kutu(k, 120, y, 960, y + 220, 36, ACIK, u, golge=0.8)
@@ -140,12 +140,12 @@ def nasil(t, v):
             koy(k, Y("Beşiktaş · 2–4 yaş", 44, KAHVE, serif=True)[0], 310, y + 52, u); koy(k, Y("Uyku · Kreş · Park buluşması", 30, SOLUK)[0], 312, y + 118, u)
         alt_satir(k, t, 8.5, "Takip et, açılışı kaçırma.", 1060, 46); cta(k, t, 9.1, 1200); return k
     if v == 0:
-        k = zemin(KREM); vuran(k, t, [["Annea'yı"], ["3", "adımda", "tanı."]], 0.05, 420, 124, vurgu="3")
-        etiket_hap(k, "1 · Mahalleni seç", W / 2, 600, (t - 0.7) / 0.35, PUDRA, b=36)
+        k = zemin(R.Z1); vuran(k, t, [["Annea'yı"], ["3", "adımda", "tanı."]], 0.05, 420, 124, vurgu="3")
+        etiket_hap(k, "1 · Mahalleni seç", W / 2, 600, (t - 0.7) / 0.35, ACIK, b=36)
         def ek(tt):
-            sc = Image.new("RGBA", (SW, SH), (233, 240, 232, 255)); d = ImageDraw.Draw(sc)
-            for i in range(-2, 9): d.line((i * 90, 0, i * 90 + 300, SH), fill=(255, 255, 255, 255), width=16)
-            for i in range(0, 14): d.line((0, i * 110, SW, i * 110 - 160), fill=(255, 255, 255, 255), width=12)
+            sc = Image.new("RGBA", (SW, SH), R.MINT + (255,)); d = ImageDraw.Draw(sc)
+            for i in range(-2, 9): d.line((i * 90, 0, i * 90 + 300, SH), fill=KREM + (255,), width=16)
+            for i in range(0, 14): d.line((0, i * 110, SW, i * 110 - 160), fill=KREM + (255,), width=12)
             u = asma(min(max((tt - 1.4) / 0.45, 0), 1))
             if u > 0:
                 cx, cy = SW / 2, 520; kutu(sc, cx - 46 * u, cy - 110 * u, cx + 46 * u, cy - 18 * u, int(46 * u), PEMBE, 1)
@@ -157,7 +157,7 @@ def nasil(t, v):
             if ub > 0: kutu(sc, 40, SH - 330, SW - 40, SH - 230, 50, R.BUTON, ub); L = Y("Beşiktaş'ı seç", 32, ACIK, ag=600); koy(sc, L[0], SW / 2 - L[1] / 2, SH - 300, ub)
             return sc
         tel(k, ek(t), t, 0.8, "09:30", 700); return k
-    k = zemin(MINT); vuran(k, t, [["Çocuğunun"], ["yaşını", "ekle."]], 3.45, 420, 124, vurgu="yaşını", mrenk=PEMBE)
+    k = zemin(R.Z2); vuran(k, t, [["Çocuğunun"], ["yaşını", "ekle."]], 3.45, 420, 124, vurgu="yaşını", mrenk=PEMBE)
     etiket_hap(k, "2 · Yaş  ·  3 · Sor, talep et, buluş", W / 2, 600, (t - 3.9) / 0.35, ACIK, b=32)
     def ek(tt):
         sc = Image.new("RGBA", (SW, SH), ACIK + (255,)); koy(sc, Y("Çocuğun kaç yaşında?", 32, KAHVE, ag=600)[0], 40, 110)
@@ -176,7 +176,7 @@ def nasil(t, v):
 ETK = [("CMT 10.30", "Parkta kahve & oyun", "Mahalle parkı"), ("CMT 14.00", "Masal saati", "Mahalle kütüphanesi"), ("PZR 20.30", "Pedagogla online soru-cevap", "Evden katıl")]
 def haftasonu(t, v):
     if v == 0:
-        k = zemin(KREM); vuran(k, t, [["Hafta", "sonu"], ["planın", "yok", "mu?"]], 0.05, 420, 124, vurgu="planın")
+        k = zemin(R.Z1); vuran(k, t, [["Hafta", "sonu"], ["planın", "yok", "mu?"]], 0.05, 420, 124, vurgu="planın")
         u = yum((t - 0.8) / 0.4)
         for i, g in enumerate(["Cumartesi", "Pazar"]):
             y = 740 + 300 * i + 30 * (1 - u); kutu(k, 120, y, 960, y + 240, 34, ACIK, u, golge=0.7)
@@ -185,7 +185,7 @@ def haftasonu(t, v):
             for j in range(3): kutu(k, 300 + 150 * j, y + 130, 420 + 150 * j, y + 144, 7, CIZGI, u * yb)
         return k
     if v == 1:
-        k = zemin(MINT); vuran(k, t, [["Mahallende"], ["neler", "var?"]], 3.45, 420, 124, vurgu="neler", mrenk=PEMBE)
+        k = zemin(R.Z2); vuran(k, t, [["Mahallende"], ["neler", "var?"]], 3.45, 420, 124, vurgu="neler", mrenk=PEMBE)
         for i in range(2, -1, -1):
             ts = 4.05 + 0.85 * i; gun_, ad, yer = ETK[i]
             u_in = yum((t - 3.6 - 0.1 * i) / 0.4); sw = yum((t - ts - 0.5) / 0.35)
@@ -198,7 +198,7 @@ def haftasonu(t, v):
             L = Y("Katılıyorum", 28, KAHVE, ag=600); koy(p, L[0], 100 + 150 * (0.6 + 0.4 * ub) - L[1] / 2, 414)
             p = p.rotate(-rot, expand=True, resample=Image.BICUBIC); koy(k, p, x - p.width / 2, y - p.height / 2, u_in)
         return k
-    k = zemin(PUDRA); vuran(k, t, [["Hafta", "sonu"], ["dolu", "dolu."]], 7.05, 600, 124, vurgu="dolu.", ara=0.08)
+    k = zemin(R.Z3); vuran(k, t, [["Hafta", "sonu"], ["dolu", "dolu."]], 7.05, 600, 124, vurgu="dolu.", ara=0.08)
     for i, (gun_, ad, _) in enumerate(ETK):
         u = yum((t - 7.8 - 0.15 * i) / 0.35)
         if u > 0:
