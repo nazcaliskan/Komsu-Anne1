@@ -843,7 +843,7 @@ def ses_kur(ad):
     def oku(yol):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32)
     olcer = pyln.Meter(sr); vo = np.zeros(N, np.float32)
-    parcalar = ([(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.wav"), VO0)] if ad in SECIM else []) + ([] if ad == "soz" else [(oku(IMZA), g0 + 0.45)])
+    parcalar = ([(oku(f"{O.KOK}/ses/vo_r2/{ad}_{SECIM[ad]}s.wav"), VO0)] if ad in SECIM else []) + [(oku(IMZA), g0 + 0.45)]
     for x, an in parcalar:
         x = x * 10 ** ((-16 - olcer.integrated_loudness(np.pad(x, (0, max(0, int(0.5 * sr) - len(x)))))) / 20)
         i = int(an * sr); x = x[:N - i]; vo[i:i + len(x)] += x
