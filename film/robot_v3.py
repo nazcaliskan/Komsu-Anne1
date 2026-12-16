@@ -6,15 +6,23 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sizde_nasil import font, SERIF, OUTFIT, KOK
+from functools import lru_cache
+from PIL import ImageFont
+from sizde_nasil import SERIF, OUTFIT, KOK
+NUNITO = f"{KOK}/assets/fonts/Nunito[wght].ttf"            # uygulamanın yazı tipi
+@lru_cache(maxsize=None)
+def font(yol, boyut, agirlik=500):
+    """Uygulamadaki gibi Nunito: başlıklar (SERIF yerine) 800, metinler verilen ağırlıkta."""
+    f = ImageFont.truetype(NUNITO, int(boyut * (0.84 if yol == SERIF else 0.98)))
+    f.set_variation_by_axes([800 if yol == SERIF else max(agirlik, 500)]); return f
 from puset_pudra import yazi, koy, yum, asma
 
 W, H, FPS, SURE, G0 = 1080, 1920, 60, 14.33, 10.3
-# resmî logo renkleri: mercan #E8705A, adaçayı #5F7F6A; zeminler bunların açık tonları
-KREM, MINT, PEMBE, PUDRA, KAHVE = (0xF8, 0xF2, 0xEA), (0xD6, 0xE1, 0xD9), (0xE8, 0x70, 0x5A), (0xF6, 0xD8, 0xCE), (0x52, 0x47, 0x40)
-ADACAYI = (0x5F, 0x7F, 0x6A)
-ACIK, SOLUK, GRI, CIZGI = (255, 252, 248), (140, 126, 118), (170, 162, 156), (236, 228, 220)
-MINT_A, GOVDE = (226, 235, 229), (46, 40, 37)
+# uygulamanın renkleri (assets/referans/annea-app.css): zemin, adaçayı-açık, mercan, mercan-açık, metin
+KREM, MINT, PEMBE, PUDRA, KAHVE = (0xFB, 0xF6, 0xF1), (0xE6, 0xF0, 0xE9), (0xE8, 0x73, 0x5A), (0xFD, 0xE9, 0xE2), (0x3B, 0x2F, 0x2A)
+ADACAYI, BUTON, SEFTALI = (0x7F, 0xA8, 0x8E), (0xC4, 0x51, 0x3A), (0xF7, 0xC9, 0xA8)
+ACIK, SOLUK, GRI, CIZGI = (255, 255, 255), (0x7A, 0x6B, 0x63), (0xA5, 0x96, 0x8D), (0xEF, 0xE3, 0xD8)
+MINT_A, GOVDE = (0xE6, 0xF0, 0xE9), (46, 40, 37)
 S = "/tmp/claude-0/s/699535789069/scratchpad"
 
 def resmi(ad, yuk):
@@ -176,12 +184,12 @@ def sahne1(t):
     koy(k, ph, W / 2 - ph.width / 2, y, yum((t - 0.3) / 0.3))
     if t > 1.3:
         n = min(12, int((t - 1.2) / 0.095) + 1); etiket_hap(k, f"{n} genel madde", 870, 900, (t - 1.35) / 0.35, PUDRA, b=30, rot=4)
-    etiket_hap(k, "Hiçbiri senin mahallen değil.", W / 2, 1290, (t - 2.35) / 0.35, KAHVE, ACIK, b=40, rot=-3)
+    etiket_hap(k, "Hiçbiri senin mahallen değil.", W / 2, 1290, (t - 2.35) / 0.35, BUTON, ACIK, b=40, rot=-3)
     return kamera(k, t, 0, 3.4)
 
 def sahne2(t):
     k = Image.new("RGBA", (W, H), MINT + (255,))
-    vuran(k, t, [["Bir", "de"], ["Reyhan'a", "sor."]], 3.45, 420, 128, vurgu="Reyhan'a", mrenk=PUDRA)
+    vuran(k, t, [["Bir", "de"], ["Reyhan'a", "sor."]], 3.45, 420, 128, vurgu="Reyhan'a", mrenk=PEMBE)
     ut = asma((t - 3.6) / 0.6); ph = telefon(ekran2(t), "23:42"); y = 640 + 500 * (1 - ut)
     koy(k, ph, W / 2 - ph.width / 2, y, yum((t - 3.6) / 0.3))
     etiket_hap(k, "2 sokak ötede", 205, 980, (t - 4.75) / 0.35, ACIK, b=30, rot=-4)
@@ -200,7 +208,7 @@ def sahne3(t):
         hw, hh = (L[1] / 2 + 60) * (0.8 + 0.2 * o), 58 * (0.8 + 0.2 * o)
         pv = ((t - 9.3) % 1.1) / 1.1 if t > 9.3 else -1                    # nabız halkası
         if pv >= 0: kutu(k, W / 2 - hw - 26 * pv, 1100 - hh - 26 * pv, W / 2 + hw + 26 * pv, 1100 + hh + 26 * pv, int(hh + 26 * pv), PEMBE, 0.5 * (1 - pv))
-        kutu(k, W / 2 - hw, 1100 - hh, W / 2 + hw, 1100 + hh, int(hh), KAHVE, a, golge=0.6); koy(k, L[0], (W - L[1]) / 2, 1100 - L[2] / 2 + 3, a)
+        kutu(k, W / 2 - hw, 1100 - hh, W / 2 + hw, 1100 + hh, int(hh), BUTON, a, golge=0.6); koy(k, L[0], (W - L[1]) / 2, 1100 - L[2] / 2 + 3, a)
     for i, (x, y, r, t0) in enumerate([(170, 420, 26, 7.5), (900, 470, 20, 7.7), (140, 1000, 18, 8.0), (930, 960, 28, 7.9)]):
         v = asma((t - t0) / 0.5)
         if v > 0: kalp(k, x, y + 6 * math.sin(t * 2 + i), r * v, PEMBE if i % 2 == 0 else ACIK, yum((t - t0) / 0.3))
@@ -214,7 +222,7 @@ def kapanis(t):
     uc = (u - 1.25) / 0.45
     if uc > 0:
         L = Y("Yakında · annea.app", 40, ACIK, ag=600); o = asma(min(uc, 1)); a = yum(uc * 1.6); hw, hh = (L[1] / 2 + 56) * (0.85 + 0.15 * o), 54 * (0.85 + 0.15 * o)
-        kutu(k, W / 2 - hw, 1160 - hh, W / 2 + hw, 1160 + hh, int(hh), KAHVE, a, golge=0.6); koy(k, L[0], (W - L[1]) / 2, 1160 - L[2] / 2 + 3, a)
+        kutu(k, W / 2 - hw, 1160 - hh, W / 2 + hw, 1160 + hh, int(hh), BUTON, a, golge=0.6); koy(k, L[0], (W - L[1]) / 2, 1160 - L[2] / 2 + 3, a)
     koy(k, DIP[0], (W - DIP[1]) / 2, 1440, yum((u - 1.9) / 0.5))
     return k
 
