@@ -12,17 +12,17 @@ from sizde_nasil import SERIF, OUTFIT, KOK
 NUNITO = f"{KOK}/assets/fonts/Nunito[wght].ttf"            # uygulamanın yazı tipi
 @lru_cache(maxsize=None)
 def font(yol, boyut, agirlik=500):
-    """Uygulamadaki gibi Nunito: başlıklar (SERIF yerine) 800, metinler verilen ağırlıkta."""
-    f = ImageFont.truetype(NUNITO, int(boyut * (0.84 if yol == SERIF else 0.98)))
-    f.set_variation_by_axes([800 if yol == SERIF else max(agirlik, 500)]); return f
+    f = ImageFont.truetype(yol, int(boyut))
+    if yol == OUTFIT: f.set_variation_by_axes([agirlik])
+    return f
 from puset_pudra import yazi, koy, yum, asma
 
 W, H, FPS, SURE, G0 = 1080, 1920, 60, 14.33, 10.3
-# uygulamanın renkleri (assets/referans/annea-app.css): zemin, adaçayı-açık, mercan, mercan-açık, metin
-KREM, MINT, PEMBE, PUDRA, KAHVE = (0xFB, 0xF6, 0xF1), (0xE6, 0xF0, 0xE9), (0xE8, 0x73, 0x5A), (0xFD, 0xE9, 0xE2), (0x3B, 0x2F, 0x2A)
-ADACAYI, BUTON, SEFTALI = (0x7F, 0xA8, 0x8E), (0xC4, 0x51, 0x3A), (0xF7, 0xC9, 0xA8)
-ACIK, SOLUK, GRI, CIZGI = (255, 255, 255), (0x7A, 0x6B, 0x63), (0xA5, 0x96, 0x8D), (0xEF, 0xE3, 0xD8)
-MINT_A, GOVDE = (0xE6, 0xF0, 0xE9), (46, 40, 37)
+# açık pembe + açık yeşil zeminler, pembe ve mint vurgu, kahve yazı ve düğme (paylaşılan gönderilerle aynı aile)
+KREM, MINT, PEMBE, PUDRA, KAHVE = (0xFA, 0xD7, 0xD6), (0xD6, 0xEC, 0xE2), (0xFD, 0x99, 0x9C), (0xFD, 0xE7, 0xE6), (0x52, 0x47, 0x40)
+ADACAYI, BUTON, SEFTALI = (0x62, 0xAE, 0x98), (0x52, 0x47, 0x40), (0xF8, 0xF2, 0xEA)
+ACIK, SOLUK, GRI, CIZGI = (255, 252, 250), (140, 124, 118), (170, 160, 154), (236, 226, 222)
+MINT_A, GOVDE = (0xDF, 0xF1, 0xEA), (46, 40, 37)
 S = "/tmp/claude-0/s/699535789069/scratchpad"
 
 def resmi(ad, yuk):
