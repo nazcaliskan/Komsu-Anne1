@@ -18,11 +18,8 @@ def asma(x):                                             # hafif aşmalı yerle�
     x = min(max(x, 0.0), 1.0); c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 
 def logo(yuk):
-    """Resmî logo; yalnızca ölçeklenir ve gönderilen görseldeki gibi kahve–pembe renklenir."""
-    im = Image.open(f"{KOK}/assets/marka/png/yatay.png").convert("RGBA"); a = np.asarray(im).astype(np.float32)
-    t = np.clip((a[..., 0] - a[..., 1] + 32) / 152, 0, 1)[..., None]
-    rgb = np.array(KAHVE, np.float32) * (1 - t) + np.array(PEMBE, np.float32) * t
-    im = Image.fromarray(np.concatenate([rgb, a[..., 3:]], 2).astype(np.uint8), "RGBA")
+    """Resmî logo, kendi renkleriyle (mercan + adaçayı); yalnızca ölçeklenir."""
+    im = Image.open(f"{KOK}/assets/marka/png/yatay.png").convert("RGBA")
     return im.resize((round(im.width * yuk / im.height), yuk), Image.LANCZOS)
 
 def kalp(d, cx, cy, r, renk):

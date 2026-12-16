@@ -282,12 +282,9 @@ SOR = {
 }
 VURUS = [(-1.0, 3.4), (3.4, 7.0), (7.0, 99.0)]; GECIS = 0.38
 
-def logo_boya(yol, yuk, ikinci):
-    """Resmî logo; biçimi aynen, gönderideki gibi kahve + ikinci renk (pembe zeminde açık krem)."""
-    im = Image.open(yol).convert("RGBA"); a = np.asarray(im).astype(np.float32)
-    t = np.clip((a[..., 0] - a[..., 1] + 32) / 152, 0, 1)[..., None]
-    rgb = np.array(KAHVE, np.float32) * (1 - t) + np.array(ikinci, np.float32) * t
-    im = Image.fromarray(np.concatenate([rgb, a[..., 3:]], 2).astype(np.uint8), "RGBA"); return im.resize((round(im.width * yuk / im.height), yuk), Image.LANCZOS)
+def logo_boya(yol, yuk, ikinci=None):
+    """Resmî logo kendi renkleriyle; yalnızca ölçeklenir (ikinci renk artık kullanılmaz)."""
+    im = Image.open(yol).convert("RGBA"); return im.resize((round(im.width * yuk / im.height), yuk), Image.LANCZOS)
 LOGO_P = logo_boya(f"{KOK}/assets/marka/png/yatay.png", 84, ACIK)
 IKON = {"p": logo_boya(f"{KOK}/assets/marka/png/ikon.png", 300, PEMBE), "a": logo_boya(f"{KOK}/assets/marka/png/ikon.png", 300, ACIK)}
 
